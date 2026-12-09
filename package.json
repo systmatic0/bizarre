@@ -12,7 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@rive-app/react-webgl2": "^4.27.1",
+    "@rive-app/react-webgl2": "^4.42.0",
     "@tailwindcss/vite": "^4.2.1",
     "gsap": "^3.15.0",
     "lucide-react": "^0.577.0",

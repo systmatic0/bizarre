@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@rive-app/react-webgl2':
-        specifier: ^4.27.1
-        version: 4.27.1(react@19.2.4)
+        specifier: ^4.42.0
+        version: 4.42.0(react@19.2.4)
       '@tailwindcss/vite':
         specifier: ^4.2.1
         version: 4.2.1(vite@7.3.1(@types/node@24.12.0)(jiti@2.6.1)(lightningcss@1.31.1))
@@ -383,13 +383,13 @@ packages:
   '@pixi/colord@2.9.6':
     resolution: {integrity: sha512-nezytU2pw587fQstUu1AsJZDVEynjskwOL+kibwcdxsMBFqPsFFNA7xl0ii/gXuDi6M0xj3mfRJj8pBSc2jCfA==}
 
-  '@rive-app/react-webgl2@4.27.1':
-    resolution: {integrity: sha512-QAiUJKU+VdtaRG4jzgj2dzs3He3TsF314S/jtjxbpVbmMtVbvepMk+gb4wl7UbPlzi18t+6hPZQcRX1A+OxXxQ==}
+  '@rive-app/react-webgl2@4.42.0':
+    resolution: {integrity: sha512-/fGn5OdZqzE0q39Dm3SJpbDC/+TWJUgrBNmHWsLjeG0XWzLdIrkOYugOtBz9Wb/JS97j/YKivdBA+S2uacL8UA==}
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0
 
-  '@rive-app/webgl2@2.35.2':
-    resolution: {integrity: sha512-Xe6g+lPicggYpdffdi9eN4X0hDEK2aWU+G8fUQsR3FCH2SIAVd7jmNUEIB5mksd09KywWtcFd6vZKkQDPKNbNw==}
+  '@rive-app/webgl2@2.57.0':
+    resolution: {integrity: sha512-dQCFHD/U/XkbHcGRwkgj7BDeek+sV6SD5Ul+QhmaZtc/Q666oRrGjFIZ9R1VIw/vvpZAi1FRId1p1wBaDrFcIg==}
 
   '@rolldown/pluginutils@1.0.0-rc.7':
     resolution: {integrity: sha512-qujRfC8sFVInYSPPMLQByRh7zhwkGFS4+tyMQ83srV1qrxL4g8E2tyxVVyxd0+8QeBM1mIk9KbWxkegRr76XzA==}
@@ -1784,12 +1784,12 @@ snapshots:
 
   '@pixi/colord@2.9.6': {}
 
-  '@rive-app/react-webgl2@4.27.1(react@19.2.4)':
+  '@rive-app/react-webgl2@4.42.0(react@19.2.4)':
     dependencies:
-      '@rive-app/webgl2': 2.35.2
+      '@rive-app/webgl2': 2.57.0
       react: 19.2.4
 
-  '@rive-app/webgl2@2.35.2': {}
+  '@rive-app/webgl2@2.57.0': {}
 
   '@rolldown/pluginutils@1.0.0-rc.7': {}
 
