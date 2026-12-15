@@ -158,6 +158,61 @@ function Home() {
       <section ref={caseStudiesRef} className='case-studies text-left'>
         <div className='case-studies__list'>
           <CaseStudy
+            title='The Unforgettable Sound'
+            description={[
+              <>My own music files and Spotify in one Mac app.</>,
+              <>Designed and built with <span>Claude Code</span>: native Swift, a web UI, and a WebGL visualizer that headbangs to the beat.</>,
+            ]}
+            meta={[
+              {
+                label: 'Role',
+                value: 'Design Engineer',
+              },
+              {
+                label: 'Year',
+                value: '2026',
+              },
+              {
+                label: 'Built with',
+                value: 'Swift, SwiftUI, WebGL, Claude Code',
+              },
+            ]}
+            media={[
+              {
+                layout: 'stack',
+                images: [
+                  {
+                    src: '/unforgettable-sound/albums.jpg',
+                    alt: 'The Unforgettable Sound album library',
+                  },
+                  {
+                    src: '/unforgettable-sound/visualizer-poster.jpg',
+                    video: '/unforgettable-sound/visualizer.mp4',
+                    alt: 'Visualizer: the glowing alien headbanging to the beat',
+                  },
+                ],
+              },
+              {
+                layout: 'grid-3',
+                images: [
+                  {
+                    src: '/unforgettable-sound/album.jpg',
+                    alt: 'Album page',
+                  },
+                  {
+                    src: '/unforgettable-sound/devices.jpg',
+                    alt: 'iPod sync on the Devices page',
+                  },
+                  {
+                    src: '/unforgettable-sound/lastfm.jpg',
+                    alt: 'Last.fm top artists',
+                  },
+                ],
+              },
+            ]}
+          />
+
+          <CaseStudy
             title='Moon Design System'
             description={[
               <>Moon Design System is an open-source, multi-framework design system used across Figma, CSS, React, and LiveView.</>,
