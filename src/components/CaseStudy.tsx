@@ -5,6 +5,11 @@ import '../styles/CaseStudy.css'
 // sticky offset below is irrelevant — `top` is ignored on a static element.
 const STICKY_BREAKPOINT = 900
 
+// Clips stay on their poster frame for people who asked for less motion.
+const prefersReducedMotion =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 type CaseStudyMetaItem = {
   label: ReactNode
   value: ReactNode
@@ -14,6 +19,8 @@ type CaseStudyMetaItem = {
 type CaseStudyImage = {
   src: string
   alt: string
+  // A looping, muted clip instead of a still: `src` is the poster frame.
+  video?: string
 }
 
 type CaseStudyImageLayout = 'stack' | 'grid-3'
@@ -168,12 +175,26 @@ function CaseStudy({
           >
             {block.images.map((image) => (
               <div key={image.src + image.alt} className='case-study__media-item container'>
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  className='case-study-image'
-                  loading='lazy'
-                />
+                {image.video ? (
+                  <video
+                    src={image.video}
+                    poster={image.src}
+                    aria-label={image.alt}
+                    className='case-study-image'
+                    autoPlay={!prefersReducedMotion}
+                    muted
+                    loop
+                    playsInline
+                    preload='metadata'
+                  />
+                ) : (
+                  <img
+                    src={image.src}
+                    alt={image.alt}
+                    className='case-study-image'
+                    loading='lazy'
+                  />
+                )}
               </div>
             ))}
           </div>
