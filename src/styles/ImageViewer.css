@@ -1,0 +1,114 @@
+.image-viewer {
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 24px 80px;
+  overflow: hidden;
+  background: rgba(8, 12, 10, 0.94);
+  border: 0;
+  cursor: zoom-out;
+}
+
+.image-viewer[open] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+
+.image-viewer::backdrop {
+  background: none;
+}
+
+.image-viewer img,
+.image-viewer video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+/* Two classes, to outrank the global button and button:hover styles. */
+.image-viewer .image-viewer__button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--text);
+  background: rgba(20, 29, 25, 0.8);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.image-viewer .image-viewer__button:hover {
+  color: var(--text-hover);
+  border-color: var(--text);
+}
+
+.image-viewer .image-viewer__button:focus {
+  outline: none;
+}
+
+.image-viewer .image-viewer__button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.image-viewer .image-viewer__button--close {
+  top: 16px;
+  right: 16px;
+}
+
+.image-viewer .image-viewer__button--previous,
+.image-viewer .image-viewer__button--next {
+  top: calc(50% - 22px);
+}
+
+.image-viewer .image-viewer__button--previous {
+  left: 16px;
+}
+
+.image-viewer .image-viewer__button--next {
+  right: 16px;
+}
+
+/* The arrows go below the image, where there's room. */
+@media (max-width: 640px) {
+  .image-viewer {
+    padding: 76px 12px;
+  }
+
+  .image-viewer .image-viewer__button--previous,
+  .image-viewer .image-viewer__button--next {
+    top: auto;
+    bottom: 16px;
+  }
+
+  .image-viewer .image-viewer__button--previous {
+    left: calc(50% - 52px);
+  }
+
+  .image-viewer .image-viewer__button--next {
+    right: calc(50% - 52px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .image-viewer[open] {
+    animation: image-viewer-in 0.15s ease-out;
+  }
+}
+
+@keyframes image-viewer-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}

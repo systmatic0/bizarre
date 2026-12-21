@@ -1,12 +1,7 @@
-import { useId, useState, type ReactNode } from 'react'
-import { Plus } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import CaseStudyMeta, { type CaseStudyMetaItem } from './CaseStudyMeta'
 import '../styles/CaseStudy.css'
-
-type CaseStudyMetaItem = {
-  label: string
-  value: string
-  href?: string
-}
+import '../styles/Figure.css'
 
 type CaseStudyImage = {
   src: string
@@ -27,6 +22,8 @@ type CaseStudyProps = {
   description: ReactNode[]
   meta: CaseStudyMetaItem[]
   media: CaseStudyMediaBlock[]
+  isOpen: boolean
+  onToggle: () => void
   // `src` of the image to show on the closed card. Defaults to the first one.
   cover?: string
 }
@@ -34,90 +31,172 @@ type CaseStudyProps = {
 const prefersReducedMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// A little longer than the 0.22s open/close transitions.
+const SCROLL_MS = 260
+// Space left between the top of the frame and an opened card.
+const SCROLL_GAP = 24
+
+let stopScroll: (() => void) | null = null
+
+// Brings a card that's opening up to the top. Not scrollIntoView: the card
+// that was open may be closing further up, which moves the target meanwhile,
+// so the position is worked out afresh on every frame.
+function scrollToCard(card: HTMLElement) {
+  const scroller = card.closest<HTMLElement>('.app-scroll')
+  if (!scroller) return
+
+  // offsetTop, as it ignores the rise-in animation's movement.
+  const getTop = () => {
+    let top = 0
+    let element: HTMLElement | null = card
+    while (element && element !== scroller) {
+      top += element.offsetTop
+      element = element.offsetParent as HTMLElement | null
+    }
+    return top
+  }
+
+  stopScroll?.()
+  // The browser's own scroll anchoring would correct for the same movement.
+  scroller.style.overflowAnchor = 'none'
+  const startGap = getTop() - scroller.scrollTop
+  const startTime = performance.now()
+  let frame = 0
+
+  const stop = () => {
+    window.cancelAnimationFrame(frame)
+    scroller.style.overflowAnchor = ''
+    scroller.removeEventListener('wheel', stop)
+    scroller.removeEventListener('touchmove', stop)
+    stopScroll = null
+  }
+
+  const step = () => {
+    const progress = Math.min(1, (performance.now() - startTime) / SCROLL_MS)
+    const eased = prefersReducedMotion ? 1 : 1 - (1 - progress) ** 4
+    scroller.scrollTop = getTop() - (startGap + (SCROLL_GAP - startGap) * eased)
+
+    if (progress < 1) frame = window.requestAnimationFrame(step)
+    else stop()
+  }
+
+  // Scrolling by hand takes over.
+  scroller.addEventListener('wheel', stop, { passive: true })
+  scroller.addEventListener('touchmove', stop, { passive: true })
+  stopScroll = stop
+  frame = window.requestAnimationFrame(step)
+}
+
+// A clip among the images. It only loads and plays while it's on screen.
+function CaseStudyVideo({ image }: { image: CaseStudyImage }) {
+  const ref = useRef<HTMLVideoElement | null>(null)
+
+  useEffect(() => {
+    const video = ref.current
+    if (!video || prefersReducedMotion) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {})
+      else video.pause()
+    })
+    observer.observe(video)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <video ref={ref} src={image.video} poster={image.src} aria-label={image.alt} muted loop playsInline preload='none' />
+  )
+}
+
 // One project: a card with a title, a tag and a cover, which opens in place to
-// the full write-up and the rest of the images.
-function CaseStudy({ title, tag, description, meta, media, cover }: CaseStudyProps) {
-  const [isOpen, setIsOpen] = useState(false)
-  // The extra images only start loading once someone asks for them.
-  const [hasOpened, setHasOpened] = useState(false)
+// the full write-up, followed by the rest of the images.
+function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cover }: CaseStudyProps) {
+  // The other images only start loading once the card is hovered or opened.
+  const [hasLoadedAll, setHasLoadedAll] = useState(isOpen)
   const panelId = useId()
+  const cardRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => () => stopScroll?.(), [])
+
+  const close = useCallback(() => {
+    const card = cardRef.current
+    const frame = card?.closest('.app-scroll')
+    // Scrolled down past its top: go back up to it, or the page would jump.
+    if (card && frame && card.getBoundingClientRect().top < frame.getBoundingClientRect().top) scrollToCard(card)
+    onToggle()
+  }, [onToggle])
+
+  // Clicking the page around the cards closes the open one.
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleClick = (event: MouseEvent) => {
+      // Cards handle their own clicks, and links and the menu do their own thing.
+      if ((event.target as Element).closest('.case-study, a, button, nav')) return
+      // The end of a drag to select text also counts as a click.
+      if (window.getSelection()?.isCollapsed === false) return
+
+      close()
+    }
+
+    // Capture, to run before a click removes what it landed on.
+    document.addEventListener('click', handleClick, true)
+    return () => document.removeEventListener('click', handleClick, true)
+  }, [isOpen, close])
 
   const allImages = media.flatMap((block) => block.images)
   const coverImage = allImages.find((image) => image.src === cover) ?? allImages[0]
-  const restBlocks = media
+  const otherBlocks = media
     .map((block) => ({ ...block, images: block.images.filter((image) => image !== coverImage) }))
     .filter((block) => block.images.length > 0)
 
   return (
-    <article className={`case-study${isOpen ? ' is-open' : ''}`}>
-      <h2 className='case-study__heading'>
-        <button
-          type='button'
-          className='case-study__toggle'
-          aria-expanded={isOpen}
-          aria-controls={panelId}
-          onClick={() => {
-            setHasOpened(true)
-            setIsOpen((open) => !open)
-          }}
-        >
-          <span className='case-study__bar'>
+    <article className={`case-study${isOpen ? ' is-open' : ''}`} ref={cardRef}>
+      <div className='case-study__head'>
+        <h2 className='case-study__heading'>
+          {/* Its click area is stretched over the cover below. */}
+          <button
+            type='button'
+            className='case-study__toggle'
+            aria-expanded={isOpen}
+            aria-controls={panelId}
+            // A head start on loading, so they're there when it opens.
+            onPointerEnter={() => setHasLoadedAll(true)}
+            onClick={() => {
+              setHasLoadedAll(true)
+              if (!isOpen && cardRef.current) scrollToCard(cardRef.current)
+              onToggle()
+            }}
+          >
             <span className='case-study__title'>{title}</span>
             <span className='case-study__tag'>{tag}</span>
-            <Plus className='case-study__icon' size={16} strokeWidth={1.75} aria-hidden='true' />
-          </span>
-          <img className='case-study__cover' src={coverImage.src} alt='' loading='lazy' />
-        </button>
-      </h2>
+          </button>
+        </h2>
+        <img className='case-study__cover' src={coverImage.src} alt={coverImage.alt} loading='lazy' />
+      </div>
 
       <div className='case-study__panel' id={panelId}>
         <div className='case-study__clip'>
           <div className='case-study__body'>
             <div className='case-study__text'>
+              <CaseStudyMeta items={meta} />
               <div className='case-study__description'>
                 {description.map((paragraph, index) => (
                   // A div, since some entries are lists.
                   <div key={index}>{paragraph}</div>
                 ))}
               </div>
-              <dl className='case-study__meta'>
-                {meta.map((item) => (
-                  <div key={item.label}>
-                    <dt>{item.label}</dt>
-                    <dd>
-                      {item.href ? (
-                        <a href={item.href} target='_blank' rel='noopener noreferrer'>
-                          {item.value}
-                        </a>
-                      ) : (
-                        item.value
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
             </div>
 
-            {hasOpened &&
-              restBlocks.map((block, index) => (
-                <div key={index} className={`case-study__media case-study__media--${block.layout ?? 'stack'}`}>
-                  {block.images.map((image) =>
-                    image.video ? (
-                      <video
-                        key={image.src}
-                        src={image.video}
-                        poster={image.src}
-                        aria-label={image.alt}
-                        autoPlay={!prefersReducedMotion}
-                        muted
-                        loop
-                        playsInline
-                        preload='metadata'
-                      />
-                    ) : (
-                      <img key={image.src} src={image.src} alt={image.alt} />
-                    ),
-                  )}
+            {hasLoadedAll &&
+              otherBlocks.map((block) => (
+                <div key={block.images[0].src} className={`figure__images figure__images--${block.layout ?? 'stack'}`}>
+                  {block.images.map((image) => (
+                    // Closes the card. Only a shortcut: the title does it too.
+                    <div key={image.src} className='figure__image' onClick={close}>
+                      {image.video ? <CaseStudyVideo image={image} /> : <img src={image.src} alt={image.alt} />}
+                    </div>
+                  ))}
                 </div>
               ))}
           </div>

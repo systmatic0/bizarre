@@ -18,16 +18,16 @@ const GLOW_FALLOFF_PX = 640
 // GLOW_FALLOFF_PX or beyond, respectively.
 const GLOW_MAX_ALPHA = 0.85
 const GLOW_MIN_ALPHA = 0.12
-const GLOW_CARD_SELECTOR = '.container'
+const GLOW_CARD_SELECTOR = '.container, .case-study, .case-study-page__card'
 
 function PageLayout({ children }: PageLayoutProps) {
   const location = useLocation()
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
-  // The homepage is a plain column: no moving background, and the logo sits in
-  // its own header.
-  const isHome = location.pathname === '/'
-  const contentClassName = isHome ? 'app-content app-content--home' : 'app-content'
+  // The homepage and case studies are a plain column: the background is dimmed,
+  // and the logo sits in the page's own header.
+  const isCompact = location.pathname === '/' || location.pathname.startsWith('/docs/')
+  const contentClassName = isCompact ? 'app-content app-content--compact' : 'app-content'
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, left: 0 })
@@ -82,8 +82,8 @@ function PageLayout({ children }: PageLayoutProps) {
     }
   }, [location.pathname])
 
-  // Drives the cursor-following border glow on every .container card
-  // (App.css), all at once and continuously — not just whichever one the
+  // Drives the cursor-following border glow on every .container and
+  // .case-study card, all at once and continuously — not just whichever one the
   // cursor happens to be over. Each card gets its own --glow-x/--glow-y
   // (the cursor's position relative to that card's own box, as a
   // percentage — read by the border's radial-gradient background as the
@@ -158,8 +158,8 @@ function PageLayout({ children }: PageLayoutProps) {
   return (
     <div>
       <div className='app-frame'>
-        {!isHome && <Background />}
-        {!isHome && <div className='logo-frame'>
+        <Background isQuiet={isCompact} />
+        {!isCompact && <div className='logo-frame'>
           <Link
             to='/'
             aria-label='Home'

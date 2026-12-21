@@ -1,0 +1,67 @@
+/* Images in a case study, on its own page and in an open homepage card. */
+.figure {
+  margin: 0;
+}
+
+.figure__caption {
+  padding: 12px var(--indent, 12px) 0;
+  font-family: var(--font-tertiary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.figure__images {
+  display: grid;
+  gap: 8px;
+}
+
+.figure__images--grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.figure__images--grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.figure__images--split {
+  grid-template-columns: 2fr 1fr;
+}
+
+/* Two classes, to outrank the global button and button:hover styles. */
+.figure__images .figure__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+  backdrop-filter: none;
+  cursor: zoom-in;
+}
+
+.figure__images .figure__image:focus {
+  outline: none;
+}
+
+.figure__images .figure__image:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.figure__image > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .figure__images--grid-2,
+  .figure__images--grid-3,
+  .figure__images--split {
+    grid-template-columns: 1fr;
+  }
+}

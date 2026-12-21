@@ -1,11 +1,32 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CaseStudy from '../components/CaseStudy'
 import Logo from '../components/Logo'
 import RecentTrack from '../components/RecentTrack'
+import { scrambleElementOnce } from '../components/scrambleText'
 import { contactLinks } from '../components/contactLinks'
 import '../styles/Home.css'
 
 function Home() {
+  const headingRef = useRef<HTMLHeadingElement | null>(null)
+  // Title of the one open project, if any. The first one starts open.
+  const [openTitle, setOpenTitle] = useState<string | null>('The Unforgettable Sound')
+
+  const openProps = (title: string) => ({
+    isOpen: openTitle === title,
+    onToggle: () => setOpenTitle((current) => (current === title ? null : title)),
+  })
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    // Next frame, so a remount in between can't scramble it twice.
+    const frame = window.requestAnimationFrame(() => {
+      if (headingRef.current) scrambleElementOnce(headingRef.current)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
+
   return (
     <div className='home-page'>
       <header className='home-header'>
@@ -19,7 +40,7 @@ function Home() {
       <div className='home-intro'>
         <img className='home-intro__photo' src='/karl.jpg' alt='Karl Simmer' width={88} height={88} />
         <div>
-          <h1>Hello there explorer.</h1>
+          <h1 ref={headingRef}>Hello there explorer.</h1>
           <p>
             I'm Karl, a design engineer. I design products and design systems, and help build them in code, including for two <a href='https://www.lift99.co/walloffame' target='_blank' rel='noopener noreferrer'>#EstonianMafia</a> startups.
           </p>
@@ -43,9 +64,12 @@ function Home() {
       <section className='home-work' aria-label='Work'>
         <CaseStudy
           title='The Unforgettable Sound'
+          {...openProps('The Unforgettable Sound')}
           tag='Mac app'
           description={[
             <>My own music files and Spotify in one Mac app.</>,
+            <>It's connected to the <span>Last.fm API</span>: the app sends every song I finish there, and shows my top artists and songs from it.</>,
+            <>There's also an iPhone app. It syncs albums from the Mac over the cable, plays them on its own, and works as a remote for the Mac on the same Wi-Fi.</>,
             <>Designed and built with <span>Claude Code</span>: native Swift, a web UI, and a WebGL visualizer that headbangs to the beat.</>,
           ]}
           meta={[
@@ -59,7 +83,7 @@ function Home() {
             },
             {
               label: 'Built with',
-              value: 'Swift, SwiftUI, WebGL, Claude Code',
+              value: 'Swift, SwiftUI, WebGL, Last.fm API, Claude Code',
             },
           ]}
           media={[
@@ -95,6 +119,7 @@ function Home() {
 
         <CaseStudy
           title='Moon Design System'
+          {...openProps('Moon Design System')}
           tag='Design system'
           description={[
             <>Moon Design System is an open-source, multi-framework design system used across Figma, CSS, React, and LiveView.</>,
@@ -118,9 +143,9 @@ function Home() {
               value: '2024-2025',
             },
             {
-              label: 'Website',
-              value: 'moondesignsystem.com',
-              href: 'https://moondesignsystem.com/',
+              label: 'GitHub',
+              value: 'moondesignsystem',
+              href: 'https://github.com/moondesignsystem',
             },
           ]}
           media={[
@@ -168,6 +193,7 @@ function Home() {
 
         <CaseStudy
           title='Fudy Order & Pay'
+          {...openProps('Fudy Order & Pay')}
           tag='QR ordering'
           description={[
             <>I led the product design of a QR-ordering product for restaurants, bars and other venues.</>,
@@ -237,6 +263,7 @@ function Home() {
 
         <CaseStudy
           title='Tempus'
+          {...openProps('Tempus')}
           tag='DeFi'
           description={[
             <>Tempus operates in the Web3 space. I contributed as a contractor to three DeFi projects: Nostra, WenWin, and Raft.</>,
@@ -279,6 +306,7 @@ function Home() {
 
         <CaseStudy
           title='Freya Foodbar'
+          {...openProps('Freya Foodbar')}
           tag='Website'
           cover='/freya/menu.jpg'
           description={[
@@ -322,6 +350,7 @@ function Home() {
 
         <CaseStudy
           title='Motiveer'
+          {...openProps('Motiveer')}
           tag='Landing page'
           cover='/motiveer/creative-7.jpg'
           description={[
@@ -392,6 +421,7 @@ function Home() {
 
         <CaseStudy
           title='Fiizy'
+          {...openProps('Fiizy')}
           tag='Fintech'
           description={[
             <>Fiizy worked on fintech products, primarily as a marketplace for financial products and services.</>,

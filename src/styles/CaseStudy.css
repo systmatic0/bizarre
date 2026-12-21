@@ -1,12 +1,41 @@
 .case-study {
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
+  /* The border is a light that follows the cursor: PageLayout moves it by
+     setting --glow-x/-y/-alpha, as it does for .container. */
+  background:
+    linear-gradient(var(--surface-solid), var(--surface-solid)) padding-box,
+    radial-gradient(
+        600px circle at var(--glow-x, 50%) var(--glow-y, 0%),
+        rgba(177, 241, 203, var(--glow-alpha, 0.12)),
+        rgba(177, 241, 203, 0.08)
+      )
+      border-box;
+  border: 1px solid transparent;
   border-radius: 24px;
-  transition: border-color 0.2s ease;
 }
 
-.case-study:hover {
-  border-color: var(--border);
+/* Cards, and the images of a case study, rise into place as they scroll in,
+   tied to the scroll itself. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .case-study,
+    .case-study .figure__image,
+    .figure {
+      animation: case-study-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 240px;
+    }
+  }
+}
+
+@keyframes case-study-rise {
+  from {
+    opacity: 0.2;
+    translate: 0 48px;
+  }
+}
+
+.case-study__head {
+  position: relative;
 }
 
 .case-study__heading {
@@ -15,11 +44,16 @@
 
 /* Two classes, to outrank the global button and button:hover styles. */
 .case-study .case-study__toggle {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   height: auto;
-  padding: 8px;
-  font: inherit;
+  padding: 16px 20px;
+  font-family: var(--font-tertiary);
+  font-size: 0.75rem;
+  font-weight: inherit;
+  line-height: 1.4;
   text-align: left;
   text-transform: none;
   color: var(--text);
@@ -30,30 +64,29 @@
   backdrop-filter: none;
 }
 
-.case-study .case-study__toggle:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
+.case-study__toggle::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
 }
 
-.case-study__bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px 16px;
-  font-family: var(--font-tertiary);
-  font-size: 0.75rem;
-  line-height: 1.4;
+/* index.css gives every focused button a thick ring, even after a click. */
+.case-study .case-study__toggle:focus {
+  outline: none;
 }
 
-/* These undo the global span highlight, which is meant for prose. */
-.case-study__bar,
-.case-study__title {
-  background: none;
+/* Keyboard only: a thin line on the card's own edge. */
+.case-study:has(.case-study__toggle:focus-visible) {
+  outline: 1px solid var(--text);
+  outline-offset: -1px;
 }
 
+/* Undoes the global span highlight, which is meant for prose. */
 .case-study__title {
   flex: 1;
   padding: 0;
+  background: none;
 }
 
 .case-study__tag {
@@ -63,22 +96,29 @@
   border-radius: 999px;
 }
 
-.case-study__icon {
-  flex: none;
-  color: var(--text-secondary);
-  transition: rotate 0.25s ease;
-}
-
-.case-study.is-open .case-study__icon {
-  rotate: 45deg;
-}
-
+/* The same height open or closed. */
 .case-study__cover {
   display: block;
-  width: 100%;
+  width: calc(100% - 16px);
   height: 380px;
+  margin: 0 8px 8px;
   object-fit: cover;
   border-radius: 16px;
+}
+
+/* Clicking an image closes the card, rather than opening it at full size as on
+   a case study's own page. */
+.case-study .figure__images .figure__image {
+  cursor: pointer;
+}
+
+/* Tapping around an open card closes it, but iOS Safari only sends taps on
+   plain areas if they look clickable. */
+@media (hover: none) {
+  .app-scroll:has(.case-study.is-open) {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 /* 0fr/1fr animates to the content's real height without knowing it upfront.
@@ -88,8 +128,8 @@
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows 0.3s ease,
-    visibility 0s 0.3s;
+    grid-template-rows 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s 0.22s;
 }
 
 .case-study.is-open .case-study__panel {
@@ -100,7 +140,9 @@
 
 .case-study__clip {
   min-height: 0;
-  overflow: hidden;
+  /* Not hidden, which would make this the scroller its images' rise-in is
+     tied to. */
+  overflow: clip;
 }
 
 .case-study__body {
@@ -111,19 +153,19 @@
 }
 
 .case-study__text {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
-  gap: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding: 16px 12px 24px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
 .case-study__description {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
 }
 
 .case-study__description ul {
@@ -144,66 +186,54 @@
   border-color: var(--text-hover);
 }
 
+/* Side by side, each label above its value. The last one gets the spare width,
+   as it's the longest. */
 .case-study__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
+  display: grid;
+  grid-template-columns: 160px 100px minmax(0, 1fr);
+  gap: 12px 24px;
+  margin: 0 0 4px;
+  padding-bottom: 16px;
   font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--text);
+  line-height: 1.6;
+  border-bottom: 1px solid var(--surface-strong);
 }
 
 .case-study__meta dt {
-  font-family: var(--font-tertiary);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  opacity: 0.7;
 }
 
 .case-study__meta dd {
-  margin: 2px 0 0;
+  margin: 0;
   overflow-wrap: anywhere;
 }
 
-.case-study__media {
-  display: grid;
-  gap: 8px;
-}
-
-.case-study__media--grid-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.case-study__media--grid-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.case-study__media img,
-.case-study__media video {
-  display: block;
-  width: 100%;
-  border-radius: 12px;
-}
-
 @media (max-width: 640px) {
-  .case-study__cover {
-    height: 220px;
+  /* Half the usual indent from the images, for the title and text alike. */
+  .case-study .case-study__toggle {
+    padding-inline: 14px;
+  }
+
+  /* The third has a row to itself, so it isn't squeezed into a sliver. */
+  .case-study__meta {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .case-study__meta > :nth-child(3) {
+    grid-column: 1 / -1;
   }
 
   .case-study__text {
-    grid-template-columns: 1fr;
-    gap: 24px;
+    padding-inline: 6px;
   }
 
-  .case-study__media--grid-2,
-  .case-study__media--grid-3 {
-    grid-template-columns: 1fr;
+  .case-study__cover {
+    height: 220px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .case-study__panel,
-  .case-study__icon {
+  .case-study__panel {
     transition: none;
   }
 }

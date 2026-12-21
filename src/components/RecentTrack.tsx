@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Music } from 'lucide-react'
 
 type Track = {
   name: string
@@ -71,7 +70,7 @@ function RecentTrack() {
       rel='noopener noreferrer'
       aria-label={`Recent track on Last.fm: ${label}`}
     >
-      <Music size={14} strokeWidth={1.75} aria-hidden='true' />
+      <i className='recent-track__bars' aria-hidden='true' />
       <p>{label}</p>
     </a>
   )

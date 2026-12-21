@@ -16,7 +16,7 @@ type PointerMoveEvent = {
   }
 }
 
-function Background() {
+function Background({ isQuiet }: { isQuiet: boolean }) {
   const hostRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -164,7 +164,7 @@ function Background() {
     }
   }, [])
 
-  return <div ref={hostRef} className='app-background' aria-hidden='true' />
+  return <div ref={hostRef} className={`app-background${isQuiet ? ' app-background--quiet' : ''}`} aria-hidden='true' />
 }
 
 export default Background

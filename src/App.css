@@ -8,9 +8,8 @@
   --text-hover: #d2f4df;
   --text-secondary: rgba(177, 241, 203, 0.7);
   --border: rgba(177, 241, 203, 0.2);
-  --surface: rgba(177, 241, 203, 0.04);
+  --surface-solid: #141d19;
   --surface-strong: rgba(177, 241, 203, 0.1);
-  --surface-border: rgba(177, 241, 203, 0.08);
   --logo: #30a46c;
   --gradient: linear-gradient(
           rgba(177, 241, 203, 0.7),
@@ -117,14 +116,6 @@ span {
   padding: 0 2px;
 }
 
-.subtitle {
-  font-family: var(--font-tertiary);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-  text-align: center;
-}
-
 .app-frame {
   position: relative;
   height: calc(100vh - 16px);
@@ -148,6 +139,16 @@ body.photos-page--desaturated .app-frame {
   pointer-events: none;
   overflow: hidden;
   border-radius: 12px;
+}
+
+.app-background--quiet {
+  /* A flat tint under the dimmed gradient keeps the frame, and all four of its
+     rounded corners, visible where the gradient is dark. */
+  background: rgba(177, 241, 203, 0.05);
+}
+
+.app-background--quiet canvas {
+  opacity: 0.45;
 }
 
 .app-background canvas {
@@ -248,7 +249,7 @@ button:hover,
   text-align: center;
 }
 
-.app-content--home {
+.app-content--compact {
   align-items: stretch;
 }
 
@@ -274,19 +275,6 @@ button:hover,
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
-}
-
-.page-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-  max-width: 1000px;
-}
-
-.page-stack--tight {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
 
 /* Percentages of the card's own box, so the same values work regardless of
@@ -346,46 +334,6 @@ button:hover,
   padding: 1px;
   margin: 0;
   overflow: hidden;
-}
-
-.media-grid {
-  width: 100%;
-  display: grid;
-  gap: 12px;
-}
-
-.media-grid--three-up {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-}
-
-.media-grid--two-up {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-}
-
-.media-grid--split {
-  grid-template-columns: 2fr 1fr;
-  gap: 12px;
-  align-items: start;
-}
-
-.container--narrow {
-  align-self: center;
-  width: min(100%, 500px);
-  margin: 0 auto;
-}
-
-.case-study-image {
-  width: 100%;
-  display: block;
-  border-radius: 19px;
-  background: rgba(14, 21, 18, 0.72);
-}
-
-.case-study-image--narrow {
-  width: 100%;
-  height: auto;
 }
 
 .photos-page {
@@ -481,13 +429,14 @@ button:hover,
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: transparent;
   border-radius: 8px;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--logo) var(--background);
+  /* See-through track, so it doesn't square off the frame's right corners. */
+  scrollbar-color: var(--logo) transparent;
 }
 
 /* Site footer */
@@ -542,18 +491,6 @@ button:hover,
     gap: 24px;
   }
 
-  .media-grid--three-up {
-    grid-template-columns: 1fr;
-  }
-
-  .media-grid--two-up {
-    grid-template-columns: 1fr;
-  }
-
-  .media-grid--split {
-    grid-template-columns: 1fr;
-  }
-
   h1 {
     font-size: 2.4rem;
   }
@@ -594,17 +531,18 @@ button:hover,
   }
 }
 
-/* The homepage starts close to the top, and has no logo to clear on a phone. */
-.app-scroll:has(> .app-content--home) {
+/* The homepage and case studies start close to the top, and have no logo to
+   clear on a phone. */
+.app-scroll:has(> .app-content--compact) {
   padding: 48px 24px;
 }
 
-.app-content--home .site-footer {
+.app-content--compact .site-footer {
   margin-top: 64px;
 }
 
 @media (max-width: 640px) {
-  .app-scroll:has(> .app-content--home) {
-    padding: 24px 16px 40px;
+  .app-scroll:has(> .app-content--compact) {
+    padding: 24px 8px 40px;
   }
 }

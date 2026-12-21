@@ -103,8 +103,37 @@
   color: var(--text-hover);
 }
 
-.recent-track svg {
+/* Three equaliser bars, drawn as backgrounds that change height. */
+.recent-track__bars {
+  --bar: linear-gradient(var(--text) 0 0) no-repeat;
   flex: none;
+  width: 10px;
+  height: 10px;
+  background:
+    var(--bar) 0 100% / 2px 40%,
+    var(--bar) 50% 100% / 2px 100%,
+    var(--bar) 100% 100% / 2px 65%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .recent-track__bars {
+    animation: recent-track-bars 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes recent-track-bars {
+  0% {
+    background-size: 2px 40%, 2px 100%, 2px 65%;
+  }
+  35% {
+    background-size: 2px 90%, 2px 45%, 2px 100%;
+  }
+  70% {
+    background-size: 2px 55%, 2px 80%, 2px 35%;
+  }
+  100% {
+    background-size: 2px 100%, 2px 35%, 2px 80%;
+  }
 }
 
 .recent-track p {
@@ -123,6 +152,13 @@
 }
 
 @media (max-width: 640px) {
+  /* In line with the images in the cards: their 1px border and 8px margin. */
+  .home-header,
+  .home-intro,
+  .home-links {
+    padding-inline: 9px;
+  }
+
   .home-intro {
     flex-direction: column;
     gap: 16px;
