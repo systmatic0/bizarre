@@ -1,149 +1,209 @@
 .case-study {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 24px;
+  transition: border-color 0.2s ease;
+}
+
+.case-study:hover {
+  border-color: var(--border);
+}
+
+.case-study__heading {
+  font: inherit;
+}
+
+/* Two classes, to outrank the global button and button:hover styles. */
+.case-study .case-study__toggle {
+  display: block;
   width: 100%;
-  display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(0, 0.95fr);
-  gap: 64px;
-  align-items: stretch;
+  height: auto;
+  padding: 8px;
+  font: inherit;
+  text-align: left;
+  text-transform: none;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
-.case-study__meta {
-  min-width: 0;
-  align-self: stretch;
+.case-study .case-study__toggle:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
-.case-study__meta-inner {
-  position: sticky;
-  top: 0px;
+.case-study__bar {
   display: flex;
-  flex-direction: column;
-  gap: 64px;
-  justify-content: flex-start;
-  padding: 80px 0;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 16px;
+  font-family: var(--font-tertiary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* These undo the global span highlight, which is meant for prose. */
+.case-study__bar,
+.case-study__title {
+  background: none;
 }
 
 .case-study__title {
-  margin: 0;
+  flex: 1;
+  padding: 0;
+}
+
+.case-study__tag {
+  padding: 2px 10px;
+  color: var(--text-secondary);
+  background: var(--surface-strong);
+  border-radius: 999px;
+}
+
+.case-study__icon {
+  flex: none;
+  color: var(--text-secondary);
+  transition: rotate 0.25s ease;
+}
+
+.case-study.is-open .case-study__icon {
+  rotate: 45deg;
+}
+
+.case-study__cover {
+  display: block;
+  width: 100%;
+  height: 380px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+/* 0fr/1fr animates to the content's real height without knowing it upfront.
+   visibility keeps a closed panel's links out of the tab order. */
+.case-study__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.3s ease,
+    visibility 0s 0.3s;
+}
+
+.case-study.is-open .case-study__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.case-study__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.case-study__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+
+.case-study__text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 40px;
+  padding: 16px 12px 24px;
 }
 
 .case-study__description {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.case-study__detail-row {
-  display: flex;
-  flex-direction: row;
-  border-bottom: 1px solid transparent;
-  align-items: center;
-  position: relative;
-  min-height: 64px;
-}
-
-.case-study__detail-row.visible::after {
-    width: 100%;
-}
-
-.case-study__detail-row::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0%;
-    height: 1px;
-    background-color: var(--border);
-    transition: width 0.5s steps(10, jump-end);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .case-study__detail-row::after {
-    transition: width 0.3s ease;
-  }
-}
-
-.case-study__detail-label, .case-study__detail-value {
-  font-family: var(--font-primary);
-  width: 100%;
-  min-width: 0;
+  gap: 12px;
   font-size: 1rem;
-  font-weight: 500;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
-.case-study__detail-value {
-  overflow-wrap: anywhere;
-  word-break: break-word;
+.case-study__description ul {
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
 }
 
-.case-study__detail-value a {
+.case-study__description a,
+.case-study__meta a {
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.case-study__description a:hover,
+.case-study__meta a:hover {
+  color: var(--text-hover);
+  border-color: var(--text-hover);
+}
+
+.case-study__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.case-study__meta dt {
+  font-family: var(--font-tertiary);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.case-study__meta dd {
+  margin: 2px 0 0;
   overflow-wrap: anywhere;
-  word-break: break-word;
 }
 
 .case-study__media {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.case-study__media-block {
-  min-width: 0;
-}
-
-.case-study__media-block--stack {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.case-study__media-block--grid-3 {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
-.case-study__media-item {
-  min-width: 0;
+.case-study__media--grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.case-study__media-item img {
+.case-study__media--grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.case-study__media img,
+.case-study__media video {
   display: block;
   width: 100%;
-}
-
-@media (max-width: 900px) {
-  .case-study {
-    grid-template-columns: 1fr;
-    gap: 64px;
-  }
-
-  .case-study__meta {
-    align-self: auto;
-  }
-
-  .case-study__meta-inner {
-    position: static;
-    height: auto;
-    padding: 0;
-    gap: 48px;
-  }
-
-  .case-study__media-block--stack {
-    gap: 12px;
-  }
-
-  .case-study__media {
-    position: static;
-    gap: 12px;
-  }
-
-  .case-study__media-block--grid-3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  border-radius: 12px;
 }
 
 @media (max-width: 640px) {
-  .case-study__media-block--grid-3 {
+  .case-study__cover {
+    height: 220px;
+  }
+
+  .case-study__text {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .case-study__media--grid-2,
+  .case-study__media--grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-study__panel,
+  .case-study__icon {
+    transition: none;
   }
 }

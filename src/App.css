@@ -8,6 +8,9 @@
   --text-hover: #d2f4df;
   --text-secondary: rgba(177, 241, 203, 0.7);
   --border: rgba(177, 241, 203, 0.2);
+  --surface: rgba(177, 241, 203, 0.04);
+  --surface-strong: rgba(177, 241, 203, 0.1);
+  --surface-border: rgba(177, 241, 203, 0.08);
   --logo: #30a46c;
   --gradient: linear-gradient(
           rgba(177, 241, 203, 0.7),
@@ -16,7 +19,7 @@
       border-box;
   --font-primary: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-secondary: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-tertiary: monospace;
+  --font-tertiary: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 #root {
@@ -94,44 +97,6 @@ p a {
 p a:hover {
   color: var(--text-hover);
   border-bottom: 1px solid var(--text-hover);
-}
-
-/* Icon buttons beside the intro's text buttons. Bare by default — the pill
-   only appears on hover, shaped by the 50px radius to match the floating
-   nav's items. Colour is set here because the base `a` rule in index.css
-   would otherwise tint them. The transparent border keeps the box the same
-   size in both states, so nothing shifts. */
-.icon-link {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 50px;
-  box-sizing: border-box;
-  transition: 0.2s;
-}
-
-.icon-link:hover {
-  color: var(--text-hover);
-}
-
-.icon-link:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 4px;
-}
-
-/* Prose/meta-table links: no glitch (that's the headings' effect now, see
-   HEADING_GLITCH_SELECTOR in PageLayout) — just the same plain colour flash
-   .music-widget__expand-footer:hover already uses. */
-.case-study__description a:hover,
-.case-study__detail-value a:hover,
-.home-intro a:not(.music-widget__shell):not(.button-link):not(.icon-link):hover {
-  color: var(--text-hover);
 }
 
 li a {
@@ -216,29 +181,6 @@ body.photos-page--desaturated .app-frame {
   display: block;
 }
 
-.hero-rive-wrap {
-  position: relative;
-  width: 300px;
-  height: 300px;
-}
-
-.hero-rive {
-  width: 100%;
-  height: 100%;
-}
-
-.hero-rive-inner {
-  width: 100%;
-  height: 100%;
-}
-
-.hero-rive canvas {
-  width: 100% !important;
-  height: 100% !important;
-  display: block;
-  border-radius: 19px;
-}
-
 button,
 .button-link {
   padding: 12px 24px;
@@ -289,7 +231,9 @@ button:hover,
   z-index: 1;
   height: 100%;
   overflow-y: auto;
-  padding: calc(8vw) calc(12vw);
+  /* Sides hold at 80px (just clears the logo notch) through laptop sizes, and
+     only grow once the content reaches its 1440px max. */
+  padding: 8vw max(80px, calc((100% - 1440px) / 2));
   box-sizing: border-box;
 }
 
@@ -308,42 +252,11 @@ button:hover,
   align-items: stretch;
 }
 
-.home-page {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 240px;
-}
-
-.home-intro {
-  position: relative;
-  width: min(100%, 760px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 48px;
-}
-
 .home-showcase {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
-
-.case-studies {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
-.case-studies__list {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 320px;
 }
 
 .home-showcase__header {
@@ -374,346 +287,6 @@ button:hover,
   display: flex;
   flex-direction: column;
   gap: 20px;
-}
-
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-}
-
-/* Wrapper the hover tilt is applied to — rounded so the glare sweep clips to
-   the badge's own corners. */
-.tilt-card {
-  border-radius: 12px;
-  will-change: transform;
-  /* The library applies this same transition imperatively on enter/leave, but
-     the Last.fm badge overlaps the Rive canvas, whose mouseout plumbing in
-     Home.tsx can swallow the event React builds onMouseLeave from — leaving
-     the badge to snap back untransitioned. Declaring it here means the ease
-     home doesn't depend on that event landing. Matches TiltCard's own
-     transitionEasing/transitionSpeed props so a normal leave looks
-     identical — see the comment there for why it's a gentler curve than
-     the library's own default. */
-  transition: transform 900ms cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-/* Outer grab layer: catches the pointer so a held drag keeps steering the
-   badge after the cursor leaves it. */
-.tilt-card-grab {
-  /* Each badge's own wrapper sets the width (fixed or hug); just fill it.
-     height: 100% does the same for the hero Rive card, which needs a real
-     height to hand down its own 100%-height canvas — it's a no-op for the
-     badges, whose wrapper has no explicit height for the percentage to
-     resolve against. */
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-  /* Vertical stays with the browser so a finger on the badge still scrolls
-     the page; sideways is left to the tilt. */
-  touch-action: pan-y;
-}
-
-.tilt-card-grab:active {
-  cursor: grabbing;
-}
-
-/* Neither badge is clickable as a whole (the Last.fm popover's footer link is
-   the only real link left in either), so a grab hand at rest reads as an
-   affordance that isn't there — a regular pointer until a drag actually
-   starts. The hero keeps the default grab/grabbing above. */
-.music-widget .tilt-card-grab,
-.activity-badge .tilt-card-grab {
-  cursor: default;
-}
-
-.music-widget .tilt-card-grab:active,
-.activity-badge .tilt-card-grab:active {
-  cursor: grabbing;
-}
-
-/* The library sets a 900ms transition on enter/leave, which is right for the
-   hover spring but turns a drag into a laggy smear — the badge would trail
-   far behind the cursor. Track the pointer 1:1 while held instead, then let
-   the transition come back for the release. It also keeps the hover scale,
-   which the library drops when the pointer leaves the badge mid-drag. */
-.tilt-card-grab {
-  transition: transform 0.2s ease;
-}
-
-.tilt-card-grab.is-dragging {
-  transform: scale(1.04);
-}
-
-.tilt-card-grab.is-dragging .tilt-card {
-  transition-duration: 0s !important;
-}
-
-/* Dragging a badge shouldn't select its text or start a native link drag. */
-.tilt-card-grab:active,
-.tilt-card-grab:active * {
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.music-widget__shell {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  align-items: flex-start;
-  /* The hero centers its text; the badge reads as its own block, left-aligned. */
-  text-align: left;
-  padding: 10px 14px;
-  text-decoration: none;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--backgroundBlur);
-  backdrop-filter: blur(var(--blur-200));
-}
-
-.music-widget__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.7rem;
-  color: var(--text);
-  letter-spacing: 0.08em;
-}
-
-.music-widget__bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 9px;
-  background: none;
-  border-radius: 0;
-  padding: 0;
-}
-
-.music-widget__bars span {
-  width: 2px;
-  height: 100%;
-  padding: 0;
-  background: var(--text);
-  border-radius: 1px;
-  transform-origin: bottom;
-  animation: music-widget-bounce 0.9s ease-in-out infinite;
-}
-
-.music-widget__bars span:nth-child(1) {
-  animation-delay: -0.6s;
-}
-
-.music-widget__bars span:nth-child(2) {
-  animation-delay: -0.3s;
-}
-
-.music-widget__bars span:nth-child(3) {
-  animation-delay: 0s;
-}
-
-@keyframes music-widget-bounce {
-  0%, 100% {
-    transform: scaleY(0.35);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .music-widget__bars span {
-    animation: none;
-    transform: scaleY(0.7);
-  }
-}
-
-/* max-width needed: shell is a flex column, sizes children to content. */
-.music-widget__title {
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text);
-  white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.music-widget__detail {
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Undo the global span{} highlight style — it's meant for prose, not these
-   incidental spans (text-truncate-scroll's own wrappers, the marquee's text
-   spans, and the tag pills in the expanded top-tags list, which draw their
-   own background/border). */
-.music-widget__title span,
-.music-widget__detail span,
-.music-widget__marquee-item,
-.music-widget__expand-tag {
-  background: none;
-  border-radius: 0;
-  padding: 0;
-}
-
-/* Old-Winamp-style ticker for the combined "song - artist" line — unlike
-   .music-widget__title/__detail above, this one scrolls continuously rather
-   than only on hover. width: 100% clips to the fixed badge width set on
-   .music-widget--floating; overflow: hidden is what makes anything past that
-   invisible instead of wrapping. */
-.music-widget__marquee {
-  width: 100%;
-  overflow: hidden;
-}
-
-.music-widget__marquee-track {
-  display: flex;
-  width: max-content;
-  /* Exactly one copy's width (see .music-widget__marquee-item's padding) —
-     the second, identical copy is right where the first one just left,
-     so the loop point is invisible. linear, not ease: a ticker holds one
-     constant speed, it doesn't accelerate in and out like a UI transition. */
-  animation: music-widget-marquee linear infinite;
-  animation-duration: 10s;
-}
-
-.music-widget__marquee-item {
-  flex: 0 0 auto;
-  padding-right: 40px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-@keyframes music-widget-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .music-widget__marquee-track {
-    animation: none;
-  }
-
-  .music-widget__marquee {
-    overflow: visible;
-    white-space: normal;
-  }
-
-  .music-widget__marquee-item:nth-child(2) {
-    display: none;
-  }
-}
-
-/* react-parallax-tilt writes `transition: all <speed>ms <easing>` straight onto
-   this element every time its own enter/leave fires. On the two static badges
-   that only ever means transform, but this card changes height when the
-   popover expands — so `all` animates that height too, over the tilt's much
-   longer 900ms, leaving the card's box lagging behind its own content (extra
-   space under the footer link while the tilt glitches in and out). Only the
-   transform should ever animate here; !important because the library's is an
-   inline style. */
-.music-widget .tilt-card {
-  transition-property: transform !important;
-}
-
-/* Collapsed to nothing at rest; hovering the badge (.is-expanded, set in
-   LastfmWidget alongside the marquee trigger) reveals it. grid-template-rows
-   0fr/1fr animates to the content's real height without knowing it upfront —
-   height/max-height would need a guessed cap, since the artist list's actual
-   height depends on data that hasn't loaded yet on first paint. */
-.music-widget__expand {
-  display: grid;
-  grid-template-rows: 0fr;
-  width: 100%;
-  transition: grid-template-rows 260ms ease;
-}
-
-.music-widget--floating.is-expanded .music-widget__expand {
-  grid-template-rows: 1fr;
-}
-
-.music-widget__expand-inner {
-  overflow: hidden;
-  min-height: 0;
-}
-
-.music-widget__expand-heading {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.music-widget__expand-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.music-widget__expand-tag {
-  color: var(--text);
-  font-size: 0.75rem;
-  font-weight: 500;
-  padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-}
-
-.music-widget__expand-artists {
-  margin-top: 6px;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-/* Overrides the global li rule (App.css li::before) — its "✦" glyph and
-   padding-left are meant for prose lists, not this compact ranking. */
-.music-widget__expand-artist {
-  position: static;
-  padding-left: 0;
-  color: var(--text);
-  font-size: 0.8rem;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.music-widget__expand-artist::before {
-  content: none;
-}
-
-.music-widget__expand-footer {
-  display: block;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  text-decoration: none;
-}
-
-.music-widget__expand-footer:hover {
-  color: var(--text-hover);
 }
 
 /* Percentages of the card's own box, so the same values work regardless of
@@ -773,13 +346,6 @@ button:hover,
   padding: 1px;
   margin: 0;
   overflow: hidden;
-}
-
-/* The hero's Rive card skips the cursor-following glow every other
-   .container gets (PageLayout excludes it from that tracking entirely) —
-   its border stays the original fixed, static gradient instead. */
-.container.hero-rive {
-  background: var(--gradient);
 }
 
 .media-grid {
@@ -958,64 +524,9 @@ button:hover,
   border-bottom-color: var(--text);
 }
 
-/* Last-played widget — a badge overlapping the avatar's top-right corner, half in / half out */
-.music-widget--floating {
-  position: absolute;
-  top: 0;
-  right: 0;
-  /* Fixed px, not -50%: that's half the COMPACT badge's own height (~80px),
-     picked once so it centers the small card over the avatar's corner. A
-     percentage would instead track the EXPANDED height, so growing the
-     popover taller would keep dragging this same offset further up with it —
-     the compact eyebrow/title/artist rows drifting off the top of the page
-     while only the artist list actually needs to grow downward. */
-  transform: translate(20%, -40px);
-  z-index: 5;
-  /* A fixed width, not fit-content: the marquee has to set its inner spans to
-     width: auto to scroll them, which makes the untruncated title the widest
-     thing in here and grows a content-sized badge mid-hover. Pinning the
-     width means nothing inside can change it — the badge is the same width
-     compact, expanded, and mid-scroll. Long artist names in the expanded list
-     truncate with their own ellipsis (.music-widget__expand-name) rather than
-     the badge growing to fit them. */
-  width: 220px;
-}
-
-/* Hangs further off the avatar's corner on a phone, where the hero is a
-   bigger share of the screen. Width is capped so a long track title can't
-   push the badge past the edge. */
-@media (max-width: 640px) {
-  .music-widget--floating {
-    transform: translate(50%, -40%);
-    width: 150px;
-    max-width: fit-content;
-  }
-
-  .music-widget__shell {
-    padding: 8px;
-  }
-
-  /* Narrow badge, so a long title wraps onto another line rather than being
-     clipped away — then gets cut off with an ellipsis after the second. */
-  .music-widget__title,
-  .music-widget__detail {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-  }
-}
-
 @media (max-width: 640px) {
   .app-scroll {
     padding: 100px 16px 180px;
-  }
-
-  .home-page {
-    gap: 72px;
   }
 
   .button-link {
@@ -1029,10 +540,6 @@ button:hover,
   .home-showcase__grid {
     grid-template-columns: 1fr;
     gap: 24px;
-  }
-
-  .case-studies__list {
-    gap: 72px;
   }
 
   .media-grid--three-up {
@@ -1054,12 +561,6 @@ button:hover,
   p,
   ul {
     font-size: 1.1rem;
-  }
-
-  .hero-rive-wrap {
-    width: min(200px, 100%);
-    height: auto;
-    aspect-ratio: 1;
   }
 
   .photos-page {
@@ -1090,5 +591,20 @@ button:hover,
 @media (min-width: 641px) and (max-width: 900px) {
   .photos-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The homepage starts close to the top, and has no logo to clear on a phone. */
+.app-scroll:has(> .app-content--home) {
+  padding: 48px 24px;
+}
+
+.app-content--home .site-footer {
+  margin-top: 64px;
+}
+
+@media (max-width: 640px) {
+  .app-scroll:has(> .app-content--home) {
+    padding: 24px 16px 40px;
   }
 }
