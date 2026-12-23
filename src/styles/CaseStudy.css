@@ -14,8 +14,7 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .case-study,
-    .case-study .figure__image,
-    .figure {
+    .figure:not(.case-study .figure) {
       animation: case-study-rise linear both;
       animation-timeline: view();
       animation-range: entry 0px entry 240px;
