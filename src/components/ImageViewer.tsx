@@ -9,16 +9,12 @@ type ImageViewerProps = {
   onClose: () => void
 }
 
-// One image at full size, over the page. A modal <dialog>, so Escape, focus
-// and sitting above everything else are the browser's job.
 function ImageViewer({ images, index, onChange, onClose }: ImageViewerProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null)
 
-  // Layout effect: its cleanup runs while the dialog is still in the page.
   useLayoutEffect(() => {
     const dialog = dialogRef.current
     dialog?.showModal()
-    // Closed rather than just removed, so focus returns to the clicked image.
     return () => dialog?.close()
   }, [])
 
@@ -42,7 +38,6 @@ function ImageViewer({ images, index, onChange, onClose }: ImageViewerProps) {
         event.preventDefault()
         onClose()
       }}
-      // Anywhere that isn't one of the arrows.
       onClick={onClose}
     >
       {image.video ? (

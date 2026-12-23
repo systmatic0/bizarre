@@ -5,14 +5,12 @@ import HeaderNav from './HeaderNav'
 import '../styles/Home.css'
 import '../styles/CaseStudyPage.css'
 
-// Name and pages, then a Back button to the homepage: the top of every page
-// but the homepage. The Back button only where asked for.
 function PageHeader({ hasBack = true }: { hasBack?: boolean }) {
   return (
     <>
       <header className='home-header'>
         <p className='home-header__name'>
-          <Link to='/' className='case-study-page__home'>
+          <Link to='/' className='home-header__home'>
             <Logo className='home-header__logo' />
             Karl Simmer
           </Link>

@@ -1,32 +1,26 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import Background from './Background'
-import Logo from './Logo'
-import SiteFooter from './SiteFooter'
-import { Link } from 'react-router-dom'
 
 type PageLayoutProps = {
   children: ReactNode
 }
 
-// Distance (px, from the cursor to a .container card's nearest edge) at
-// which the border glow's intensity bottoms out — see the pointermove
-// handler below. Beyond this every card just sits at GLOW_MIN_ALPHA.
 const GLOW_FALLOFF_PX = 640
-// Bright-stop opacity at zero distance (cursor on/over the card) and at
-// GLOW_FALLOFF_PX or beyond, respectively.
+
 const GLOW_MAX_ALPHA = 0.85
 const GLOW_MIN_ALPHA = 0.12
-const GLOW_CARD_SELECTOR = '.container, .case-study, .case-study-page__card'
+const GLOW_CARD_SELECTOR = '.case-study, .case-study-page__card'
+
+const SPOT_SELECTOR = '.shiny-edge'
+const SPOT_FALLOFF_PX = 120
+const SPOT_MAX_ALPHA = 0.5
+const SPOT_MIN_ALPHA = 0
 
 function PageLayout({ children }: PageLayoutProps) {
   const location = useLocation()
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
-  // The homepage and case studies are a plain column: the background is dimmed,
-  // and the logo sits in the page's own header.
-  const isCompact = location.pathname === '/' || location.pathname === '/photos' || location.pathname.startsWith('/docs/')
-  const contentClassName = isCompact ? 'app-content app-content--compact' : 'app-content'
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, left: 0 })
@@ -66,76 +60,34 @@ function PageLayout({ children }: PageLayoutProps) {
     }
   }, [location.pathname])
 
-  // Keep the secret /tunes link out of search results even if it ever
-  // gets linked to from somewhere outside this site.
-  useEffect(() => {
-    if (location.pathname !== '/tunes') return
-
-    const meta = document.createElement('meta')
-    meta.name = 'robots'
-    meta.content = 'noindex, nofollow'
-    document.head.appendChild(meta)
-
-    return () => {
-      meta.remove()
-    }
-  }, [location.pathname])
-
-  // Drives the cursor-following border glow on every .container and
-  // .case-study card, all at once and continuously — not just whichever one the
-  // cursor happens to be over. Each card gets its own --glow-x/--glow-y
-  // (the cursor's position relative to that card's own box, as a
-  // percentage — read by the border's radial-gradient background as the
-  // light's centre) and --glow-alpha (how bright that light is, falling off
-  // with the cursor's distance from the card's nearest edge). Nothing here
-  // switches on or off: every card is always being recomputed from the
-  // cursor's actual position, so a card the cursor is far from just sits at
-  // GLOW_MIN_ALPHA rather than needing to be told to "reset". Direct DOM
-  // writes rather than React state — this fires on every pointermove, and
-  // re-rendering for that would be needless churn when nothing here needs
-  // React's own reconciliation. Window-level rather than delegated to the
-  // scroll container: distance is computed from each card's own
-  // getBoundingClientRect, not from event.target, so this doesn't need the
-  // cursor to be over anything in particular — cards react to the cursor
-  // passing over the navbar or any other chrome just the same.
   useEffect(() => {
     const handlePointerMove = (event: PointerEvent) => {
-      const cards = document.querySelectorAll<HTMLElement>(GLOW_CARD_SELECTOR)
+      const groups = [
+        { selector: GLOW_CARD_SELECTOR, falloff: GLOW_FALLOFF_PX, min: GLOW_MIN_ALPHA, max: GLOW_MAX_ALPHA },
+        { selector: SPOT_SELECTOR, falloff: SPOT_FALLOFF_PX, min: SPOT_MIN_ALPHA, max: SPOT_MAX_ALPHA },
+      ]
 
-      for (const card of cards) {
-        card.classList.remove('container--gradient-resetting')
+      for (const { selector, falloff, min, max } of groups) {
+        for (const card of document.querySelectorAll<HTMLElement>(selector)) {
+          card.classList.remove('container--gradient-resetting')
 
-        const rect = card.getBoundingClientRect()
-        // Left outside the card's own box, this lands the glow's centre
-        // outside the 0-100% range — still a valid gradient position, and
-        // exactly what "the light is off to that side" should look like.
-        const xPercent = ((event.clientX - rect.left) / rect.width) * 100
-        const yPercent = ((event.clientY - rect.top) / rect.height) * 100
+          const rect = card.getBoundingClientRect()
+          const xPercent = ((event.clientX - rect.left) / rect.width) * 100
+          const yPercent = ((event.clientY - rect.top) / rect.height) * 100
 
-        // Distance to the rect's own nearest point — 0 in the ordinary case
-        // where the cursor is over the card, growing only once it's
-        // actually outside it, from whichever edge or corner is closest.
-        const nearestX = Math.min(Math.max(event.clientX, rect.left), rect.right)
-        const nearestY = Math.min(Math.max(event.clientY, rect.top), rect.bottom)
-        const distance = Math.hypot(event.clientX - nearestX, event.clientY - nearestY)
-        // Squared, not linear, so the last stretch of the approach reads as
-        // a distinct brightening rather than the glow being mostly "on"
-        // for the whole falloff range.
-        const proximity = Math.max(0, 1 - distance / GLOW_FALLOFF_PX) ** 2
-        const alpha = GLOW_MIN_ALPHA + (GLOW_MAX_ALPHA - GLOW_MIN_ALPHA) * proximity
+          const nearestX = Math.min(Math.max(event.clientX, rect.left), rect.right)
+          const nearestY = Math.min(Math.max(event.clientY, rect.top), rect.bottom)
+          const distance = Math.hypot(event.clientX - nearestX, event.clientY - nearestY)
+          const proximity = Math.max(0, 1 - distance / falloff) ** 2
+          const alpha = min + (max - min) * proximity
 
-        card.style.setProperty('--glow-x', `${xPercent}%`)
-        card.style.setProperty('--glow-y', `${yPercent}%`)
-        card.style.setProperty('--glow-alpha', String(alpha))
+          card.style.setProperty('--glow-x', `${xPercent}%`)
+          card.style.setProperty('--glow-y', `${yPercent}%`)
+          card.style.setProperty('--glow-alpha', String(alpha))
+        }
       }
     }
 
-    // Safety net for the cursor leaving the browser viewport entirely (off
-    // the window edge) — no further pointermove ever arrives to keep fading
-    // cards out as distance grows, so this eases every card back to its
-    // resting brightness directly. relatedTarget is null exactly when the
-    // pointer left the document rather than moving onto another element
-    // within it.
     const handlePointerOut = (event: PointerEvent) => {
       if (event.relatedTarget !== null) return
 
@@ -143,6 +95,9 @@ function PageLayout({ children }: PageLayoutProps) {
       for (const card of cards) {
         card.classList.add('container--gradient-resetting')
         card.style.setProperty('--glow-alpha', String(GLOW_MIN_ALPHA))
+      }
+      for (const spot of document.querySelectorAll<HTMLElement>(SPOT_SELECTOR)) {
+        spot.style.setProperty('--glow-alpha', String(SPOT_MIN_ALPHA))
       }
     }
 
@@ -157,24 +112,14 @@ function PageLayout({ children }: PageLayoutProps) {
   return (
     <div>
       <div className='app-frame'>
-        <Background isQuiet={isCompact} />
-        {!isCompact && <div className='logo-frame'>
-          <Link
-            to='/'
-            aria-label='Home'
-          >
-            <Logo className='logo-icon' />
-          </Link>
-        </div>}
+        <Background />
         <div ref={scrollRef} className='app-scroll'>
-          <div ref={contentRef} className={contentClassName}>
+          <div ref={contentRef} className='app-content'>
             {children}
-            <SiteFooter />
           </div>
         </div>
       </div>
     </div>
-
   )
 }
 

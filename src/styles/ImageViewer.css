@@ -31,7 +31,6 @@
   border-radius: 12px;
 }
 
-/* Two classes, to outrank the global button and button:hover styles. */
 .image-viewer .image-viewer__button {
   position: absolute;
   display: grid;
@@ -79,7 +78,6 @@
   right: 16px;
 }
 
-/* The arrows go below the image, where there's room. */
 @media (max-width: 640px) {
   .image-viewer {
     padding: 76px 12px;

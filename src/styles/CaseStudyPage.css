@@ -1,6 +1,4 @@
-/* Text at the size of an open homepage card, with more air for a long read. */
 .case-study-page {
-  /* How far text sits in from the images. */
   --indent: 12px;
   font-size: 1rem;
   line-height: 1.6;
@@ -15,7 +13,6 @@
   margin-top: 32px;
 }
 
-/* The same card as a homepage project, border light included. */
 .case-study-page__card {
   display: flex;
   flex-direction: column;
@@ -26,24 +23,12 @@
     linear-gradient(var(--surface-solid), var(--surface-solid)) padding-box,
     radial-gradient(
         600px circle at var(--glow-x, 50%) var(--glow-y, 0%),
-        rgba(177, 241, 203, var(--glow-alpha, 0.12)),
-        rgba(177, 241, 203, 0.08)
+        rgba(var(--accent), var(--glow-alpha, 0.12)),
+        rgba(var(--accent), 0.08)
       )
       border-box;
   border: 1px solid transparent;
   border-radius: 24px;
-}
-
-.case-study-page__home {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: inherit;
-  border: 0;
-}
-
-.case-study-page__home:hover {
-  border: 0;
 }
 
 .case-study-page__title {
@@ -58,7 +43,6 @@
   margin-top: -20px;
 }
 
-/* The details follow the cover as closely as on the homepage. */
 .case-study-page__title + .figure + .case-study__meta {
   margin-top: -16px;
 }

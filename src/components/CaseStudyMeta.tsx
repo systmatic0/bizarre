@@ -6,7 +6,6 @@ export type CaseStudyMetaItem = {
   href?: string
 }
 
-// Role, year and so on, side by side.
 function CaseStudyMeta({ items }: { items: CaseStudyMetaItem[] }) {
   return (
     <dl className='case-study__meta'>

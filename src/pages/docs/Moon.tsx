@@ -12,7 +12,7 @@ function Moon() {
     <CaseStudyPage
       title='Moon Design System'
       tag='Design system'
-      cover={{ src: '/moon/showcase.jpg', alt: 'Moon design system screenshot' }}
+      cover={{ src: '/moon/showcase.webp', alt: 'Moon design system screenshot' }}
       meta={meta}
       next={{ title: 'Fudy Order & Pay', to: '/docs/fudy' }}
     >
@@ -61,9 +61,9 @@ function Moon() {
         caption='Component properties'
         layout='grid-3'
         images={[
-          { src: '/moon/buttonproperties.jpg', alt: 'Button component properties' },
-          { src: '/moon/tagproperties.jpg', alt: 'Tag component properties' },
-          { src: '/moon/avatarproperties.jpg', alt: 'Avatar component properties' },
+          { src: '/moon/buttonproperties.webp', alt: 'Button component properties' },
+          { src: '/moon/tagproperties.webp', alt: 'Tag component properties' },
+          { src: '/moon/avatarproperties.webp', alt: 'Avatar component properties' },
         ]}
       />
 
@@ -97,7 +97,7 @@ function Moon() {
       <Figure
         caption='Token chain'
         images={[
-          { src: '/moon/tokens.jpg', alt: 'Token chain' },
+          { src: '/moon/tokens.webp', alt: 'Token chain' },
         ]}
       />
 
@@ -194,7 +194,7 @@ function Moon() {
       <Figure
         caption='Color modes'
         images={[
-          { src: '/moon/variables.jpg', alt: 'Color modes' },
+          { src: '/moon/variables.webp', alt: 'Color modes' },
         ]}
       />
 

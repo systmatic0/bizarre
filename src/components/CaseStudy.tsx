@@ -7,18 +7,11 @@ import '../styles/Figure.css'
 type CaseStudyImage = {
   src: string
   alt: string
-  // The visualizer, drawn live, instead of a still: `src` is shown until it starts.
   isVisualizer?: boolean
-  // For the visualizer: `src` shows it in its window on the Mac desktop, and it's drawn there.
   onDesktop?: boolean
-  // The same image in more widths, for sharper screens, as in an <img> srcset.
   srcSet?: string
-  // For an animated `src`: a still shown instead to people who prefer less motion.
   still?: string
-  // Which part stays in view where the image is cropped, as in CSS object-position.
   position?: string
-  // A looping video in its place, in the order the browser should try them.
-  // `src` is its poster, and all that people who prefer less motion see.
   video?: { src: string; type: string; media?: string }[]
 }
 
@@ -29,37 +22,30 @@ type CaseStudyMediaBlock = {
 
 type CaseStudyProps = {
   title: string
-  // What kind of thing it is, in a word or two.
   tag: string
   description: ReactNode[]
   meta: CaseStudyMetaItem[]
   media: CaseStudyMediaBlock[]
   isOpen: boolean
   onToggle: () => void
-  // `src` of the image to show on the closed card. Defaults to the first one.
   cover?: string
-  // Instead of `cover`: several images side by side as the cover, by `src`.
   coverRow?: string[]
+  coverAspect?: string
 }
 
 const prefersReducedMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// A little longer than the 0.22s open/close transitions.
 const SCROLL_MS = 260
-// Space left between the top of the frame and an opened card.
+
 const SCROLL_GAP = 24
 
 let stopScroll: (() => void) | null = null
 
-// Brings a card that's opening up to the top. Not scrollIntoView: the card
-// that was open may be closing further up, which moves the target meanwhile,
-// so the position is worked out afresh on every frame.
 function scrollToCard(card: HTMLElement) {
   const scroller = card.closest<HTMLElement>('.app-scroll')
   if (!scroller) return
 
-  // offsetTop, as it ignores the rise-in animation's movement.
   const getTop = () => {
     let top = 0
     let element: HTMLElement | null = card
@@ -71,7 +57,6 @@ function scrollToCard(card: HTMLElement) {
   }
 
   stopScroll?.()
-  // The browser's own scroll anchoring would correct for the same movement.
   scroller.style.overflowAnchor = 'none'
   const startGap = getTop() - scroller.scrollTop
   const startTime = performance.now()
@@ -94,17 +79,14 @@ function scrollToCard(card: HTMLElement) {
     else stop()
   }
 
-  // Scrolling by hand takes over.
   scroller.addEventListener('wheel', stop, { passive: true })
   scroller.addEventListener('touchmove', stop, { passive: true })
   stopScroll = stop
   frame = window.requestAnimationFrame(step)
 }
 
-// How wide card images are shown: the card's width less its padding.
 const IMAGE_SIZES = '(max-width: 640px) calc(100vw - 50px), 782px'
 
-// An image or a looping video, or for people who prefer less motion, a still.
 function CaseStudyPicture({ image, className, loading }: { image: CaseStudyImage; className?: string; loading?: 'lazy' }) {
   const style = image.position ? { objectPosition: image.position } : undefined
   if (image.video && !prefersReducedMotion) {
@@ -129,10 +111,7 @@ function CaseStudyPicture({ image, className, loading }: { image: CaseStudyImage
   )
 }
 
-// One project: a card with a title, a tag and a cover, which opens in place to
-// the full write-up, followed by the rest of the images.
-function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cover, coverRow }: CaseStudyProps) {
-  // The other images only start loading once the card is hovered or opened.
+function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cover, coverRow, coverAspect }: CaseStudyProps) {
   const [hasLoadedAll, setHasLoadedAll] = useState(isOpen)
   const panelId = useId()
   const cardRef = useRef<HTMLElement | null>(null)
@@ -142,25 +121,20 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
   const close = useCallback(() => {
     const card = cardRef.current
     const frame = card?.closest('.app-scroll')
-    // Scrolled down past its top: go back up to it, or the page would jump.
     if (card && frame && card.getBoundingClientRect().top < frame.getBoundingClientRect().top) scrollToCard(card)
     onToggle()
   }, [onToggle])
 
-  // Clicking the page around the cards closes the open one.
   useEffect(() => {
     if (!isOpen) return
 
     const handleClick = (event: MouseEvent) => {
-      // Cards handle their own clicks, and links and the menu do their own thing.
       if ((event.target as Element).closest('.case-study, a, button, nav')) return
-      // The end of a drag to select text also counts as a click.
       if (window.getSelection()?.isCollapsed === false) return
 
       close()
     }
 
-    // Capture, to run before a click removes what it landed on.
     document.addEventListener('click', handleClick, true)
     return () => document.removeEventListener('click', handleClick, true)
   }, [isOpen, close])
@@ -177,13 +151,11 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
     <article className={`case-study${isOpen ? ' is-open' : ''}`} ref={cardRef}>
       <div className='case-study__head'>
         <h2 className='case-study__heading'>
-          {/* Its click area is stretched over the cover below. */}
           <button
             type='button'
             className='case-study__toggle'
             aria-expanded={isOpen}
             aria-controls={panelId}
-            // A head start on loading, so they're there when it opens.
             onPointerEnter={() => setHasLoadedAll(true)}
             onClick={() => {
               setHasLoadedAll(true)
@@ -196,20 +168,19 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
           </button>
         </h2>
         {coverImages.length > 1 ? (
-          <div className='case-study__cover case-study__cover--row'>
+          <div className='case-study__cover case-study__cover--row' style={coverAspect ? { aspectRatio: coverAspect } : undefined}>
             {coverImages.map((image) =>
-              // The visualizer drawn live, open or closed (it rests while out of view).
               image.isVisualizer ? (
                 <div key={image.src} className='case-study__cover-cell'>
                   <AlienVisualizer poster={image.src} alt={image.alt} onDesktop={image.onDesktop} />
                 </div>
               ) : (
-                <CaseStudyPicture key={image.src} image={image} loading='lazy' />
+                <CaseStudyPicture key={image.src} image={image} loading={isOpen ? undefined : 'lazy'} />
               ),
             )}
           </div>
         ) : (
-          <CaseStudyPicture image={coverImages[0]} className='case-study__cover' loading='lazy' />
+          <CaseStudyPicture image={coverImages[0]} className='case-study__cover' loading={isOpen ? undefined : 'lazy'} />
         )}
       </div>
 
@@ -220,7 +191,6 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
               <CaseStudyMeta items={meta} />
               <div className='case-study__description'>
                 {description.map((paragraph, index) => (
-                  // A div, since some entries are lists.
                   <div key={index}>{paragraph}</div>
                 ))}
               </div>
@@ -230,9 +200,7 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
               otherBlocks.map((block) => (
                 <div key={block.images[0].src} className={`figure__images figure__images--${block.layout ?? 'stack'}`}>
                   {block.images.map((image) => (
-                    // Closes the card. Only a shortcut: the title does it too.
                     <div key={image.src} className='figure__image' onClick={close}>
-                      {/* Only drawn while the card is open. */}
                       {image.isVisualizer && isOpen ? <AlienVisualizer poster={image.src} alt={image.alt} onDesktop={image.onDesktop} /> : <CaseStudyPicture image={image} />}
                     </div>
                   ))}

@@ -1,24 +1,26 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import ImageViewer from '../components/ImageViewer'
 import PageHeader from '../components/PageHeader'
 import '../styles/Shots.css'
 
 type PhotoCategory = 'color' | 'bw'
 
-const colorPhotos = Array.from({ length: 28 }, (_, index) => ({
+const colorPhotos = Array.from({ length: 27 }, (_, index) => ({
   src: `/film/color/image-${index + 1}.jpg`,
+  thumb: `/film/color/thumb/image-${index + 1}.webp`,
   alt: `Color photo ${index + 1}`,
 }))
 
 const blackAndWhitePhotos = Array.from({ length: 19 }, (_, index) => ({
   src: `/film/bw/image-${index + 1}.jpg`,
+  thumb: `/film/bw/thumb/image-${index + 1}.webp`,
   alt: `Black and white photo ${index + 1}`,
 }))
 
 function Shots() {
   const [activeCategory, setActiveCategory] = useState<PhotoCategory>('color')
-  // The photo open at full size, if any.
   const [viewedIndex, setViewedIndex] = useState<number | null>(null)
+  const isOpenedByPointer = useRef(false)
 
   const visiblePhotos = useMemo(
     () => (activeCategory === 'color' ? colorPhotos : blackAndWhitePhotos),
@@ -70,11 +72,14 @@ function Shots() {
           <button
             key={photo.src}
             type='button'
-            className='shots-grid__photo'
+            className='shots-grid__photo shiny-edge'
             aria-label={`View full size: ${photo.alt}`}
-            onClick={() => setViewedIndex(index)}
+            onClick={(event) => {
+              isOpenedByPointer.current = event.detail > 0
+              setViewedIndex(index)
+            }}
           >
-            <img src={photo.src} alt='' loading='lazy' />
+            <img src={photo.thumb} alt='' width={600} height={900} loading={index < 6 ? 'eager' : 'lazy'} />
           </button>
         ))}
       </section>
@@ -84,7 +89,10 @@ function Shots() {
           images={visiblePhotos}
           index={viewedIndex}
           onChange={setViewedIndex}
-          onClose={() => setViewedIndex(null)}
+          onClose={() => {
+            setViewedIndex(null)
+            if (isOpenedByPointer.current) requestAnimationFrame(() => (document.activeElement as HTMLElement | null)?.blur())
+          }}
         />
       )}
     </div>

@@ -12,7 +12,7 @@ function Fudy() {
     <CaseStudyPage
       title='Fudy Order & Pay'
       tag='QR ordering'
-      cover={{ src: '/fudy/story-reference-1.jpg', alt: 'Fudy Order & Pay on a phone' }}
+      cover={{ src: '/fudy/story-reference-1.webp', alt: 'Fudy Order & Pay on a phone' }}
       meta={meta}
       next={{ title: 'Moon Design System', to: '/docs/moon' }}
     >
@@ -60,9 +60,9 @@ function Fudy() {
         caption='Order & Pay'
         layout='grid-3'
         images={[
-          { src: '/fudy/customer-interface.jpg', alt: 'Fudy Order and Pay customer interface' },
-          { src: '/fudy/ordering-flow.jpg', alt: 'Fudy Order and Pay restaurant ordering flow' },
-          { src: '/fudy/product-view.jpg', alt: 'Fudy Order and Pay product view' },
+          { src: '/fudy/customer-interface.webp', alt: 'Fudy Order and Pay customer interface' },
+          { src: '/fudy/ordering-flow.webp', alt: 'Fudy Order and Pay restaurant ordering flow' },
+          { src: '/fudy/product-view.webp', alt: 'Fudy Order and Pay product view' },
         ]}
       />
 
@@ -83,8 +83,8 @@ function Fudy() {
         caption='Component properties'
         layout='split'
         images={[
-          { src: '/fudy/component-variants.jpg', alt: 'Fudy component variants' },
-          { src: '/fudy/component-properties.jpg', alt: 'Fudy component properties' },
+          { src: '/fudy/component-variants.webp', alt: 'Fudy component variants' },
+          { src: '/fudy/component-properties.webp', alt: 'Fudy component properties' },
         ]}
       />
 
@@ -114,7 +114,7 @@ function Fudy() {
       <Figure
         caption='Migration from Styles to Variables'
         images={[
-          { src: '/fudy/styles-to-variables-migration.jpg', alt: 'Migration from styles to variables in Figma' },
+          { src: '/fudy/styles-to-variables-migration.webp', alt: 'Migration from styles to variables in Figma' },
         ]}
       />
 
@@ -140,7 +140,7 @@ function Fudy() {
       <Figure
         caption='Atomic component'
         images={[
-          { src: '/fudy/atomic-component.jpg', alt: 'Atomic component example' },
+          { src: '/fudy/atomic-component.webp', alt: 'Atomic component example' },
         ]}
       />
 
@@ -169,7 +169,7 @@ function Fudy() {
       <Figure
         caption='Modules'
         images={[
-          { src: '/fudy/modular-design-modules.jpg', alt: 'Modular design system modules' },
+          { src: '/fudy/modular-design-modules.webp', alt: 'Modular design system modules' },
         ]}
       />
 
@@ -186,7 +186,7 @@ function Fudy() {
       <Figure
         caption='Theming with variable modes'
         images={[
-          { src: '/fudy/variable-modes-theming.jpg', alt: 'Theming with variable modes' },
+          { src: '/fudy/variable-modes-theming.webp', alt: 'Theming with variable modes' },
         ]}
       />
 
@@ -200,7 +200,7 @@ function Fudy() {
         </p>
       </section>
 
-      <Figure images={[{ src: '/fudy/story-reference-3.jpg', alt: 'Fudy Order & Pay' }]} />
+      <Figure images={[{ src: '/fudy/story-reference-3.webp', alt: 'Fudy Order & Pay' }]} />
 
       <section>
         <h2>Conclusion</h2>

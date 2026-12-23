@@ -1,6 +1,4 @@
-/* Film photos, in the homepage's column. */
 .shots-intro {
-  /* As far below the header as the homepage's intro. */
   margin-top: 48px;
 }
 
@@ -16,7 +14,6 @@
   margin-top: 4px;
 }
 
-/* Two classes, to outrank the global button and button:hover styles. */
 .shots-filter .shots-filter__button {
   height: auto;
   min-height: 0;
@@ -51,7 +48,6 @@
   margin-top: 48px;
 }
 
-/* Undoes the global button's fixed height, which would crop the photo. */
 .shots-grid .shots-grid__photo {
   display: block;
   width: 100%;
@@ -82,6 +78,8 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
 }
 
 @media (max-width: 640px) {

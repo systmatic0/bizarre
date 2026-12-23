@@ -1,18 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CaseStudy from '../components/CaseStudy'
-import Logo from '../components/Logo'
-import HeaderNav from '../components/HeaderNav'
+import PageHeader from '../components/PageHeader'
 import RecentTrack from '../components/RecentTrack'
-import { contactLinks } from '../components/contactLinks'
+import { contactLinks, externalLink } from '../components/contactLinks'
 import '../styles/Home.css'
 
-// The Website Builder case study is only shown while developing: the live
-// site leaves it out, and the build leaves out its files (vite.config.ts).
 const SHOW_SITEMINDER = import.meta.env.DEV
 
 function Home() {
-  // Title of the one open project, if any. The music app starts open.
   const [openTitle, setOpenTitle] = useState<string | null>('The Unforgettable Sound')
 
   const openProps = (title: string) => ({
@@ -22,16 +18,12 @@ function Home() {
 
   return (
     <div className='home-page'>
-      <header className='home-header'>
-        <p className='home-header__name'>
-          <Logo className='home-header__logo' />
-          Karl Simmer
-        </p>
-        <HeaderNav />
-      </header>
+      <PageHeader hasBack={false} />
 
       <div className='home-intro'>
-        <img className='home-intro__photo' src='/karl.jpg' alt='Karl Simmer' width={88} height={88} />
+        <div className='home-intro__photo shiny-edge'>
+          <img src='/karl-profile.webp' alt='Karl Simmer' width={88} height={88} />
+        </div>
         <div>
           <h1>Hello there explorer.</h1>
           <p>
@@ -49,7 +41,7 @@ function Home() {
             key={label}
             className='home-links__pill'
             href={href}
-            {...(href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+            {...externalLink(href)}
           >
             {label}
           </a>
@@ -88,7 +80,6 @@ function Home() {
               images: [
                 {
                   src: '/website-builder/editor-still.webp',
-                  // The larger size only for wide, sharp screens; AV1 where it plays, H.264 elsewhere.
                   video: [
                     { src: '/website-builder/editor-2400-av1.mp4', type: 'video/mp4; codecs="av01.0.12M.08"', media: '(min-width: 641px) and (min-resolution: 1.5dppx)' },
                     { src: '/website-builder/editor-2400-h264.mp4', type: 'video/mp4', media: '(min-width: 641px) and (min-resolution: 1.5dppx)' },
@@ -115,6 +106,7 @@ function Home() {
             <>It's connected to the <span>Last.fm API</span>: the app sends every song I finish there, and shows my top artists and songs from it.</>,
             <>There's also an iPhone app. It syncs albums from the Mac over the cable, plays them on its own, and works as a remote for the Mac on the same Wi-Fi.</>,
             <>Designed and built with <span>Claude Code</span>: native Swift, a web UI, and a WebGL visualizer that headbangs to the beat.</>,
+            <>It's all on <a href='https://github.com/systmatic0/the-unforgettable-sound' target='_blank' rel='noopener noreferrer'>GitHub</a>. Have a look, fork it, make it yours.</>,
           ]}
           meta={[
             {
@@ -167,7 +159,7 @@ function Home() {
         <CaseStudy
           title='Moon Design System'
           {...openProps('Moon Design System')}
-          coverRow={['/moon/buttonproperties.jpg', '/moon/tagproperties.jpg', '/moon/avatarproperties.jpg']}
+          coverRow={['/moon/buttonproperties.webp', '/moon/tagproperties.webp', '/moon/avatarproperties.webp']}
           tag='Design system'
           description={[
             <>Moon Design System is an open-source, multi-framework design system used across Figma, CSS, React, and LiveView.</>,
@@ -179,7 +171,7 @@ function Home() {
                 <li>Drove adoption and workflow improvements across teams.</li>
               </ul>
             </>,
-            <><Link to='/docs/moon'>Read case study</Link></>
+            <><Link className='case-study__read' to='/docs/moon'>Read case study →</Link></>
           ]}
           meta={[
             {
@@ -201,15 +193,15 @@ function Home() {
               layout: 'grid-3',
               images: [
                 {
-                  src: '/moon/buttonproperties.jpg',
+                  src: '/moon/buttonproperties.webp',
                   alt: 'Button properties',
                 },
                 {
-                  src: '/moon/tagproperties.jpg',
+                  src: '/moon/tagproperties.webp',
                   alt: 'Tag properties',
                 },
                 {
-                  src: '/moon/avatarproperties.jpg',
+                  src: '/moon/avatarproperties.webp',
                   alt: 'Avatar properties',
                 },
               ],
@@ -218,7 +210,7 @@ function Home() {
               layout: 'stack',
               images: [
                 {
-                  src: '/moon/tokens.jpg',
+                  src: '/moon/tokens.webp',
                   alt: 'Tokens',
                 },
               ],
@@ -227,7 +219,7 @@ function Home() {
               layout: 'stack',
               images: [
                 {
-                  src: '/moon/variables.jpg',
+                  src: '/moon/variables.webp',
                   alt: 'Variables',
                 },
               ],
@@ -242,7 +234,7 @@ function Home() {
           description={[
             <>I led the product design of a QR-ordering product for restaurants, bars and other venues.</>,
             <>Fudy was transitioning from a food delivery service, where customer and restaurant staff interactions were entirely online. With <span>Order & Pay</span>, we focused on creating an immediate, personal in-person dining experience.</>,
-            <><Link to='/docs/fudy'>Read case study here</Link></>
+            <><Link className='case-study__read' to='/docs/fudy'>Read case study →</Link></>
           ]}
           meta={[
             {
@@ -263,11 +255,11 @@ function Home() {
               layout: 'stack',
               images: [
                 {
-                  src: '/fudy/story-reference-1.jpg',
+                  src: '/fudy/story-reference-1.webp',
                   alt: 'Fudy Order & Pay',
                 },
                 {
-                  src: '/fudy/story-reference-2.jpg',
+                  src: '/fudy/story-reference-2.webp',
                   alt: 'Fudy Order & Pay',
                 },
               ],
@@ -276,15 +268,15 @@ function Home() {
               layout: 'grid-3',
               images: [
                 {
-                  src: '/fudy/customer-interface.jpg',
+                  src: '/fudy/customer-interface.webp',
                   alt: 'Customer interface',
                 },
                 {
-                  src: '/fudy/ordering-flow.jpg',
+                  src: '/fudy/ordering-flow.webp',
                   alt: 'Ordering flow',
                 },
                 {
-                  src: '/fudy/product-view.jpg',
+                  src: '/fudy/product-view.webp',
                   alt: 'Product view',
                 },
               ],
@@ -293,7 +285,7 @@ function Home() {
               layout: 'stack',
               images: [
                 {
-                  src: '/fudy/story-reference-4.jpg',
+                  src: '/fudy/story-reference-4.webp',
                   alt: 'Fudy Order & Pay',
                 },
               ],
@@ -328,15 +320,15 @@ function Home() {
             {
               images: [
                 {
-                  src: '/tempus/nostra.jpg',
+                  src: '/tempus/nostra.webp',
                   alt: 'Nostra',
                 },
                 {
-                  src: '/tempus/wenwin.jpg',
+                  src: '/tempus/wenwin.webp',
                   alt: 'WenWin',
                 },
                 {
-                  src: '/tempus/raft.jpg',
+                  src: '/tempus/raft.webp',
                   alt: 'Raft',
                 },
               ],
@@ -348,7 +340,7 @@ function Home() {
           title='Freya Foodbar'
           {...openProps('Freya Foodbar')}
           tag='WordPress'
-          cover='/freya/menu.jpg'
+          cover='/freya/menu.webp'
           description={[
             <>Designed and implemented the website in WordPress using Elementor templates and reusable page structures.</>,
             <>Additionally, I built a dynamic daily menu system with <span>ACF</span> that supports separate menu structures for different audiences.</>,
@@ -372,15 +364,15 @@ function Home() {
             {
               images: [
                 {
-                  src: '/freya/functions.jpg',
+                  src: '/freya/functions.webp',
                   alt: 'Function to display menu',
                 },
                 {
-                  src: '/freya/acf.jpg',
+                  src: '/freya/acf.webp',
                   alt: 'ACF plugin fields',
                 },
                 {
-                  src: '/freya/menu.jpg',
+                  src: '/freya/menu.webp',
                   alt: 'Front-end menu display',
                 },
               ],
@@ -392,7 +384,7 @@ function Home() {
           title='Motiveer'
           {...openProps('Motiveer')}
           tag='HR tech'
-          cover='/motiveer/creative-7.jpg'
+          cover='/motiveer/creative-7.webp'
           description={[
             <>Motiveer is an AI-powered employee development platform. I designed a landing page and created visual content with Midjourney.</>,
             <>I used the Niji 5 model for anime-driven, character-focused compositions that matched the brand direction.</>,
@@ -418,27 +410,27 @@ function Home() {
               layout: 'grid-3',
               images: [
                 {
-                  src: '/motiveer/creative-1.jpg',
+                  src: '/motiveer/creative-1.webp',
                   alt: 'AI creative',
                 },
                 {
-                  src: '/motiveer/creative-2.jpg',
+                  src: '/motiveer/creative-2.webp',
                   alt: 'AI creative',
                 },
                 {
-                  src: '/motiveer/creative-3.jpg',
+                  src: '/motiveer/creative-3.webp',
                   alt: 'AI creative',
                 },
                 {
-                  src: '/motiveer/creative-4.jpg',
+                  src: '/motiveer/creative-4.webp',
                   alt: 'AI creative',
                 },
                 {
-                  src: '/motiveer/creative-5.jpg',
+                  src: '/motiveer/creative-5.webp',
                   alt: 'AI creative',
                 },
                 {
-                  src: '/motiveer/creative-6.jpg',
+                  src: '/motiveer/creative-6.webp',
                   alt: 'AI creative',
                 },
               ],
@@ -447,11 +439,11 @@ function Home() {
               layout: 'stack',
               images: [
                 {
-                  src: '/motiveer/creative-7.jpg',
+                  src: '/motiveer/creative-7.webp',
                   alt: 'UI design',
                 },
                 {
-                  src: '/motiveer/creative-8.jpg',
+                  src: '/motiveer/creative-8.webp',
                   alt: 'UI design',
                 },
               ],
@@ -462,6 +454,8 @@ function Home() {
         <CaseStudy
           title='Fiizy'
           {...openProps('Fiizy')}
+          coverRow={['/fiizy/finzmo-1.webp', '/fiizy/finzmo-2.webp', '/fiizy/finzmo-3.webp']}
+          coverAspect='3375 / 2436'
           tag='Fintech'
           description={[
             <>Fiizy worked on fintech products, primarily as a marketplace for financial products and services.</>,
@@ -488,11 +482,11 @@ function Home() {
               layout: 'stack',
               images: [
                 {
-                  src: '/fiizy/bnpl.jpg',
+                  src: '/fiizy/bnpl.webp',
                   alt: 'Buy now pay later',
                 },
                 {
-                  src: '/fiizy/fiizy-pay.jpg',
+                  src: '/fiizy/fiizy-pay.webp',
                   alt: 'Fiizy Pay',
                 },
               ],
@@ -501,15 +495,15 @@ function Home() {
               layout: 'grid-3',
               images: [
                 {
-                  src: '/fiizy/finzmo-1.jpg',
+                  src: '/fiizy/finzmo-1.webp',
                   alt: 'Finzmo',
                 },
                 {
-                  src: '/fiizy/finzmo-2.jpg',
+                  src: '/fiizy/finzmo-2.webp',
                   alt: 'Finzmo',
                 },
                 {
-                  src: '/fiizy/finzmo-3.jpg',
+                  src: '/fiizy/finzmo-3.webp',
                   alt: 'Finzmo',
                 },
               ],
@@ -518,11 +512,11 @@ function Home() {
               layout: 'stack',
               images: [
                 {
-                  src: '/fiizy/kasowo.jpg',
+                  src: '/fiizy/kasowo.webp',
                   alt: 'Kasowo',
                 },
                 {
-                  src: '/fiizy/medimas.jpg',
+                  src: '/fiizy/medimas.webp',
                   alt: 'Medimas',
                 },
               ],

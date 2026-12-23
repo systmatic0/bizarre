@@ -1,26 +1,15 @@
-// The visualizer from The Unforgettable Sound (its web/visualizer.js), as it
-// runs in the app, here on its own: the alien in the Tunnel, its head turning
-// toward the cursor. No song plays on the website, so a made-up one does: a
-// steady beat with a kick, snare and hi-hats, louder and quieter in turn. The
-// app's menus, keys, other icons and the song's own colours are left out.
-//
-// How it draws (WebGL): the last picture is moved outward a little and faded,
-// and the icon is poured in again, so everything it gives off streams away.
-
 type Program = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null>; a: { p: number } }
 type Frame = { tex: WebGLTexture; f: WebGLFramebuffer }
 type Vec3 = [number, number, number]
 
 const BANDS = 64
-// Without the site's colour to go by: the app's own default blue.
+
 const FALLBACK_TINT = '#b1f1cb'
-// The made-up song's tempo.
+
 const BPM = 76
-// How long after coming into view it starts looking toward the cursor, in ms.
+
 const FOLLOW_AFTER = 1500
 
-// Starts it in the given element, filled by a canvas. Returns how to stop it, or
-// null if this browser can't draw it.
 export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() => void) | null {
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const canvas = document.createElement('canvas')
@@ -29,20 +18,16 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
   if (!gl) return null
   root.append(canvas)
 
-  // ---------------------------------------------------------------- what's heard
   const A = {
     bands: new Float32Array(BANDS), want: new Float32Array(BANDS),
     at: 0, bass: 0, mid: 0, treb: 0, avg: 0.3, slow: 0.3, beat: 0, hit: 0, pos: -1, snare: 0, hat: 0, low: 0,
     pop: new Float32Array(BANDS), ray: new Float32Array(BANDS), energy: 0,
   }
-  // What stands out right now. Every band is measured against its own last
-  // second or so: `pop` is how far it's above that. A hit (drums, mostly): many
-  // bands jump at once, more than they've been jumping lately.
   const N = { mu: new Float32Array(BANDS).fill(0.3), dev: new Float32Array(BANDS).fill(0.05), r: [0, 1, 2].map(() => new Float32Array(BANDS)), k: 0,
     m: 0.05, v: 0.004, armed: true, last: -1e9, hm: 0.05 }
   function hear(dt: number) {
-    if (dt > 0.09) { N.k = 0; N.m = 0.08; N.v = 0.004; }      // the sound has just (re)started
-    const now = performance.now(), a = Math.min(1, dt / 1.25), R = N.r[N.k % 3], old = N.r[(N.k + 1) % 3];      // old: two frames ago
+    if (dt > 0.09) { N.k = 0; N.m = 0.08; N.v = 0.004; }
+    const now = performance.now(), a = Math.min(1, dt / 1.25), R = N.r[N.k % 3], old = N.r[(N.k + 1) % 3];
     let flux = 0, low = 0, high = 0;
     for (let i = 0; i < BANDS; i++) {
       const w = A.want[i], x = (w - N.mu[i]) / (2.2 * N.dev[i] + 0.035);
@@ -61,7 +46,7 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
       N.last = now; N.armed = false;
       A.hit = Math.min(1.3, 0.6 + (flux - thr) / (thr + 0.05));
       A.beat = Math.max(A.beat, A.hit);
-      A.snare = low < flux * 0.8 ? A.hit : A.snare;            // not much bass in it: a snare, a clap
+      A.snare = low < flux * 0.8 ? A.hit : A.snare;
     }
     if (flux < thr * 0.6) N.armed = true;
     N.m += (flux - N.m) * Math.min(1, dt / 1.33); N.v += ((flux - N.m) ** 2 - N.v) * Math.min(1, dt / 1.33);
@@ -77,7 +62,7 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     }
     const mean = (a: number, b: number) => { let t = 0; for (let i = a; i < b; i++) t += A.bands[i]; return t / (b - a); };
     const bass = mean(2, 14);
-    A.slow += ((live ? mean(0, BANDS) : 0.3) - A.slow) * Math.min(1, dt * 0.25);      // the last few seconds' loudness
+    A.slow += ((live ? mean(0, BANDS) : 0.3) - A.slow) * Math.min(1, dt * 0.25);
     A.mid = mean(18, 40); A.treb = mean(42, 62); A.energy = mean(0, BANDS);
     A.avg += (bass - A.avg) * Math.min(1, dt * 1.2);
     A.bass = bass;
@@ -94,10 +79,6 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     return live ? hit : 0;
   }
 
-  // The made-up song, as the app hears a real one: 64 levels, 60 times a second.
-  // Slow and soft, like lo-fi: beats on the quarter notes (the kick), a snare
-  // on two and four, swung hi-hats on the eighths; every eight bars it gets
-  // quieter for two.
   const beatLength = 60 / BPM
   let songTime = 0
   const seeded = (i: number) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x) }
@@ -107,7 +88,6 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     const bar = Math.floor(i / 4), quiet = bar % 8 >= 6 ? 0.55 : 1
     const kick = Math.exp(-f * beatLength * 9) * quiet
     const snare = i % 2 === 1 ? Math.exp(-f * beatLength * 7) * quiet : 0
-    // Swung, lazily: the off-beat hat comes late.
     const e = beat % 1 < 0.6 ? (beat % 1) / 0.6 : (beat % 1 - 0.6) / 0.4
     const hat = Math.exp(-e * beatLength * 0.5 * 22) * (0.5 + 0.5 * seeded(Math.floor(beat * 2))) * quiet
     for (let k = 0; k < BANDS; k++) {
@@ -124,26 +104,21 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     A.at = performance.now()
   }
 
-  // ---------------------------------------------------------------- colours
   const P = { now: [[0.4, 0.6, 1], [0.7, 0.4, 1], [0.3, 0.9, 0.9]] as Vec3[], to: [] as Vec3[], spread: 1 }
   const hsv = (h: number, s: number, v: number) => [5, 3, 1].map((n) => { const k = (n + h * 6) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)) }) as Vec3
   const toHSV = ([r, g, b]: Vec3): Vec3 => {
     const mx = Math.max(r, g, b), ch = mx - Math.min(r, g, b)
     return [ch < 0.001 ? 0 : ((mx === r ? (g - b) / ch : mx === g ? (b - r) / ch + 2 : (r - g) / ch + 4) / 6 + 1) % 1, mx ? ch / mx : 0, mx]
   }
-  // One colour as three close ones: itself, a lighter neighbour, a deeper neighbour.
   function shades(hex: string): Vec3[] {
     const m = hex.trim().match(/^#(..)(..)(..)$/)
     const [h, sat, v] = toHSV((m ? m.slice(1).map((x) => parseInt(x, 16) / 255) : [0, 0.53, 1]) as Vec3)
     return [hsv(h, sat, Math.max(0.9, v)), hsv((h + 0.045) % 1, sat * 0.72, 1), hsv((h + 0.955) % 1, Math.min(1, sat * 1.12), 0.82)]
   }
-  // The site's green (--text), as the app's chosen colour: three close shades
-  // that only wander a little.
   P.to = shades(getComputedStyle(root).getPropertyValue('--text') || FALLBACK_TINT)
   P.now = P.to.map((c) => [...c] as Vec3)
   P.spread = 0.3
 
-  // ---------------------------------------------------------------- drawing
   let pr = {} as { warp: Program; show: Program; icon: Program; half: boolean; quad: WebGLBuffer }
   let fb: Frame[] = [], size = [0, 0], flip = 0
   const VS = `#version 300 es
@@ -153,7 +128,7 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     uniform sampler2D tex; uniform float t, dt, asp, bass, mid, treb, beat, hue, ox, oy, zoom;
     void main(){
       vec2 p = (v-.5)*vec2(asp,1.)/zoom-vec2(ox,oy); float r = length(p)+1e-4; float k = dt*60.;
-      // into the distance, turning, with ripples from the middle
+
       p *= 1. - k*(.006 + .022*bass + .012*beat);
       float a = k*(.0035*sin(t*.21) + .006*mid*sin(t*.13+r*3.));
       p = mat2(cos(a),-sin(a),sin(a),cos(a))*p;
@@ -161,7 +136,7 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
       vec2 uv = (p+vec2(ox,oy))*zoom/vec2(asp,1.)+.5;
       vec2 e = step(vec2(0.),uv)*step(uv,vec2(1.));
       vec3 c = texture(tex,uv).rgb*e.x*e.y;
-      // the colour turns a little as it travels
+
       float h = hue*k, ch = cos(h), sh = sin(h);
       c = max(c*ch + cross(vec3(.57735),c)*sh + vec3(.57735)*dot(vec3(.57735),c)*(1.-ch), 0.);
       o = vec4(max(c*pow(.955,k)-.0007*k, 0.),1.);
@@ -170,7 +145,7 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     precision highp float; in vec2 v; out vec4 o;
     uniform sampler2D tex; uniform float asp;
     vec3 pic(vec2 at){ return texture(tex, clamp(at,0.,1.)).rgb; }
-    vec3 tone(vec3 c){                     // bright parts level off, keeping their colour
+    vec3 tone(vec3 c){
       float m = max(max(c.r,c.g),c.b);
       c *= (1.-exp(-2.7*m))/max(m,1e-4);
       c *= 1.-.45*dot(v-.5,v-.5)*2.;
@@ -178,15 +153,12 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     }
     void main(){
       vec3 c = pic(v);
-      // a soft glow
+
       vec2 px = vec2(1./asp,1.)*.006; vec3 g = vec3(0.);
       for (int i=0;i<8;i++){ float a = float(i)*.785398; g += pic(v+px*vec2(cos(a),sin(a))); }
       c = tone(c+g*.045);
       o = vec4(c,1.);
     }`;
-  // The icon as a body of the tunnel's own light. It's poured into the moving picture a little
-  // every frame, never drawn on top, so it has no edge: it streams away as it's poured (part 0). Only
-  // its eyes are cut out on the screen itself, sharp (part 1); they close as it melts.
   const ICON = `#version 300 es
     precision highp float; in vec2 v; out vec4 o;
     uniform sampler2D field; uniform float t, asp, zoom, rate, melt, size, live, beat, snare, hat; uniform float bands[64]; uniform vec3 ru, rv, rn; uniform vec2 off, gaze; uniform int part; uniform vec3 c0, c1, c2;
@@ -196,23 +168,23 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
                  mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
     vec3 col(float f){ f=fract(f)*3.; return f<1.?mix(c0,c1,f):f<2.?mix(c1,c2,f-1.):mix(c2,c0,f-2.); }
     void main(){
-      // the point of the (tilted, shifted) head seen here
+
       vec3 cam = vec3(0.,0.,1.5), ray = vec3((v-.5)*vec2(asp,1.)/zoom,-1.5), ctr = vec3(off,0.);
       vec3 at3 = cam + ray*(dot(ctr-cam,rn)/min(dot(ray,rn),-.05)) - ctr;
       vec2 p = vec2(dot(at3,ru),dot(at3,rv));
-      float S = .50*min(1.,asp)*size, r = length(p)+1e-4;     // the icon is half of S
-      // the music around its rim: bass at the bottom, up both sides to the highs on top
+      float S = .50*min(1.,asp)*size, r = length(p)+1e-4;
+
       float at = abs(atan(p.x,-p.y))/3.14159265*63.; int bi = int(at);
       float B = mix(bands[min(bi,63)],bands[min(bi+1,63)],fract(at))*live;
       vec2 dir = p/r;
-      // threads running outward, like the tunnel's streams (plain liquid in the very middle)
+
       float a = n(vec3(dir*6., log(r)*1.6-t*.9)), b = n(vec3(dir*15.+3.7, log(r)*2.4-t*1.5));
       float liquid = n(vec3(p*16.,t*.7));
       float thread = mix(liquid, a*.62+b*.38, smoothstep(.05,.20,r));
-      // the whole shape sways like something wet
+
       vec2 sway = vec2(n(vec3(p*7.,t*.5)),n(vec3(p*7.+41.,t*.45)))-.5;
       vec2 q0 = (p + sway*S*(.028*(1.-.75*live)+.20*melt))/S+.5;
-      // its rim runs out along the threads (the eyes don't)
+
       vec2 q = q0 - dir*((.011*(1.-.5*live)+.18*melt)*smoothstep(.35,.85,thread) + .016*B*B*thread);
       vec2 in01 = step(vec2(0.),q)*step(q,vec2(1.))*step(vec2(0.),q0)*step(q0,vec2(1.));
       if (in01.x*in01.y<.5) { o = vec4(0.); return; }
@@ -224,25 +196,25 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
       vec2 F = texture(field,q).rg;
       float soft = .007-.0035*live+.055*melt;
       float body = 1.-smoothstep(-soft,soft,F.r);
-      // the colours in folds that well up and flow outward, catching the light like oil
+
       vec2 fold = vec2(n(vec3(p*5.,t*.34)), n(vec3(p*5.+17.,t*.29)))-.5;
       float wave = n(vec3((p+fold*.32)*6.5, t*.42));
       float turn = wave*1.15 + fold.x*.5 - log(r+.16)*.34 - t*.13 + (thread-.5)*.30*smoothstep(.03,.18,r) + B*.22;
       vec3 c = mix(col(turn), col(turn+.33+wave*.4), smoothstep(.45,.9,thread)*.55);
       float m1 = max(max(c.r,c.g),c.b), g1 = dot(c,vec3(.3333));
-      c = max(mix(vec3(g1),c,1.28),0.)*(m1/max(max(max(c.r,c.g),c.b),1e-3));      // a bit more vivid
+      c = max(mix(vec3(g1),c,1.28),0.)*(m1/max(max(max(c.r,c.g),c.b),1e-3));
       vec3 lit = c*(.34+.36*live+(.62-.40*live)*thread*thread+.30*exp(-abs(F.r)*46.)+.35*live*exp(-abs(F.r+.006)*150.)) + vec3(.10)*pow(thread,4.);
-      lit *= 1.+live*(.40*beat+.45*B*B*exp(-abs(F.r)*22.)) + .9*dot(p/S,gaze);      // lit from where it looks
-      lit += vec3(.20)*snare;                                  // a snare flashes it
+      lit *= 1.+live*(.40*beat+.45*B*B*exp(-abs(F.r)*22.)) + .9*dot(p/S,gaze);
+      lit += vec3(.20)*snare;
       float k = body;
-      // right outside, the light thins out quickly, so the shape stays readable while it streams
+
       float thin = (.34+.58*live)*(1.-melt)*exp(-max(F.r,0.)*(15.-3.*live))*(1.-k);
-      // rays shining out of its edge: the spectrum, each as long and bright as its part of the music jumps
+
       vec2 bx = smoothstep(vec2(0.),vec2(.10),min(q,1.-q));
       float out1 = max(F.r,0.), ray2 = .40+.60*smoothstep(.30,.85,thread);
       float spark = pow(n(vec3(dir*34.,t*5.+log(r)*9.)),5.)*hat*5.;
       vec3 ring = c*live*(1.-k)*bx.x*bx.y*(ray2*(.02+.66*B*B+.07*beat)*exp(-out1*(26.-20.*B)) + spark*exp(-out1*34.)*.6);
-      o = vec4(lit*k*rate + ring*rate, (k+thin)*rate);         // premultiplied
+      o = vec4(lit*k*rate + ring*rate, (k+thin)*rate);
     }`;
 
   function program(vs: string, fs: string): Program {
@@ -308,9 +280,6 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     g.drawArrays(g.TRIANGLES, 0, 3)
   }
   const I = { field: null as Float32Array | null, texF: null as WebGLTexture | null, live: 0, melt: 0 }
-  // The icon's visible part, centred, filling the middle half of a square; and how far every
-  // point of that square is from its edge with the holes filled, and from its holes' (eyes)
-  // edges (inside: negative), in squares.
   const G = 512
   function putIcon(img: HTMLImageElement) {
     const N = 512, k = N / Math.max(img.naturalWidth || N, img.naturalHeight || N);
@@ -327,14 +296,13 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     }
     if (x1 < 0) return;
     const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-    const place = (c2: HTMLCanvasElement, size: number) => {                  // the visible part in the middle half
+    const place = (c2: HTMLCanvasElement, size: number) => {
       const m = size / 2 / Math.max(bw, bh), q = c2.getContext('2d', { willReadFrequently: true })!;
       q.imageSmoothingQuality = 'high';
       q.drawImage(c, x0, y0, bw, bh, (size - bw * m) / 2, (size - bh * m) / 2, bw * m, bh * m);
       return q;
     };
     const a = place(canv(G, G), G).getImageData(0, 0, G, G).data;
-    // holes: see-through points that can't be reached from the square's border
     const open = new Uint8Array(G * G), todo = [0];
     open[0] = 1;
     while (todo.length) {
@@ -343,7 +311,7 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
         if (n >= 0 && n < G * G && !open[n] && a[n * 4 + 3] < 128) { open[n] = 1; todo.push(n); }
       }
     }
-    for (let k = 0; k < 3; k++) {                    // with its half-see-through rim
+    for (let k = 0; k < 3; k++) {
       const was = open.slice();
       for (let i = G; i < G * (G - 1); i++) if (!was[i] && (was[i - 1] || was[i + 1] || was[i - G] || was[i + G])) open[i] = 1;
     }
@@ -355,9 +323,8 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
       I.field[o + 1] = hole[i];
     }
     if (gl && I.texF) gl.deleteTexture(I.texF);
-    I.texF = null;                                 // to the graphics card at the next frame
+    I.texF = null;
   }
-  // Distance to a shape's edge, exact to a part of a point (its soft rim tells where the edge runs).
   function edge(cover: (i: number) => number) {
     const o = new Float64Array(G * G), n = new Float64Array(G * G), d = new Float32Array(G * G);
     for (let i = 0; i < G * G; i++) {
@@ -369,7 +336,6 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     for (let i = 0; i < G * G; i++) d[i] = Math.max(-1, Math.min(1, (Math.sqrt(o[i]) - Math.sqrt(n[i])) / G));
     return d;
   }
-  // Squared distances, in place (Felzenszwalb & Huttenlocher).
   function distances(f: Float64Array) {
     const line = new Float64Array(G), v = new Int32Array(G), z = new Float64Array(G + 1);
     const pass = (at: number, step: number) => {
@@ -399,7 +365,6 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     gl.activeTexture(gl.TEXTURE0);
   }
   const glNow = () => gl!
-  // The three colours, each wandering around its own hue at its own pace (a chosen colour: only a little).
   function drift(t: number) {
     return P.now.map(([r, g, b], i) => {
       const [h, sat, mx] = toHSV([r, g, b])
@@ -408,36 +373,28 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
       return hsv((h + w * P.spread + 1) % 1, Math.min(1, sat * 1.1), mx)
     })
   }
-  // The head: it turns toward the cursor (and back to the middle when the mouse rests), and
-  // bangs to the song's tempo, toward wherever it's looking.
   const H = { awake: 0, pull: 0, tx: 0, ty: 0, moved: -1e9, gx: 0, gy: 0, b: 0, v: 0, bx: 0, by: -1, r: 0, amp: 0 }
-  // Where in the nod it is now: 1 down (exactly on the beat), -0.2 up between two.
   function nod(pos: number) {
     const i = Math.floor(pos / beatLength), f = pos / beatLength - i, ease = (x: number) => x * x * (3 - 2 * x)
-    const y = f < 0.58 ? 1 - 1.2 * ease(f / 0.58) : -0.2 + 1.2 * Math.pow((f - 0.58) / 0.42, 1.8)      // back up slowly, down fast
+    const y = f < 0.58 ? 1 - 1.2 * ease(f / 0.58) : -0.2 + 1.2 * Math.pow((f - 0.58) / 0.42, 1.8)
     const s = i % 4 === 0 ? 0.9 : 0.5
     const odd = i % 2 ? -1 : 1
     return { y, s, tilt: odd * (f < 0.5 ? 1 : 0) + -odd * (f >= 0.5 ? 1 : 0) }
   }
   function head(dt: number, live: number, calm: number) {
-    // Slower to follow than in the app (7), so it turns after the cursor
-    // lazily, and back to the middle after two seconds of stillness rather than six.
-    // Coming into view, it looks ahead a moment first.
-    // How hard the cursor pulls (H.pull, in look): turning further and quicker the closer it is.
     const now = performance.now(), there = now - H.moved < 2000 && now > H.awake ? H.pull : 0, f = 1 - Math.exp(-dt * 2.2 * (0.4 + H.pull))
     H.gx += (H.tx * there - H.gx) * f
     H.gy += (H.ty * there - H.gy) * f
     const x = H.gx * 0.8, y = -1 + 0.5 * H.gy, l = Math.hypot(x, y)
-    H.bx = x / l; H.by = y / l                                // toward wherever it's looking
+    H.bx = x / l; H.by = y / l
     const n = nod(A.pos + 0.045)
     if (calm === 1) {
-      // as deep as the part of the song is loud, deeper on the stronger beats
       const loud = Math.max(0, Math.min(1.15, (A.energy - 0.08) / 0.38))
       H.amp += ((0.07 + 0.09 * loud * (0.7 + 0.5 * n.s)) * live - H.amp) * (1 - Math.exp(-dt * 4))
       H.b += (H.amp * n.y - H.b) * (1 - Math.exp(-dt * 42))
       H.r += (0.055 * n.tilt * H.amp / 0.27 - H.r) * (1 - Math.exp(-dt * 5))
       H.v = 0
-    } else {                                                   // Reduce Motion: only the bass leans on it, gently
+    } else {
       H.amp *= Math.exp(-dt * 4); H.r *= Math.exp(-dt * 4)
       for (let k = 0; k < 2; k++) { H.v += (-120 * (H.b - 0.12 * A.low * live * calm) - 16 * H.v) * dt / 2; H.b += H.v * dt / 2 }
     }
@@ -476,7 +433,7 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     raf = requestAnimationFrame(draw)
     const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000 || 0.016))
     prev = now
-    const calm = still.matches ? 0.35 : 1         // Reduce Motion: slower, no beats
+    const calm = still.matches ? 0.35 : 1
     if (!gl) return
     try {
       if (!pr.quad) setup()
@@ -496,14 +453,12 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     gl.bindFramebuffer(gl.FRAMEBUFFER, dst.f)
     if (!I.texF) iconTexture()
     const ease = (x: number) => x * x * (3 - 2 * x)
-    I.live += (1 - I.live) * (1 - Math.exp(-dt * 2.5))      // the sound comes in
+    I.live += (1 - I.live) * (1 - Math.exp(-dt * 2.5))
     const live = I.live, beat = A.beat * live * (calm < 1 ? 0 : 1)
-    // with sound: it keeps its shape (only a breath of looseness in a louder part)
     const want = Math.max(0, Math.min(0.07, (A.energy / (A.slow + 0.04) - 1.1) * 0.25))
     I.melt += (want - I.melt) * (1 - Math.exp(-dt * (want > I.melt ? 15 : 3)))
     const melt = I.melt * live
     idle += dt * calm * (1 + live * (0.2 + 1.2 * A.low + 1.6 * beat))
-    // in a small window it's seen from closer: the head fills it
     const side = Math.min(root.clientWidth, root.clientHeight), zoom = 1 + 1.45 * ease(Math.max(0, Math.min(1, (640 - side) / 430)))
     const m: Moment = { live, beat, zoom, dt, size: 1 + live * 0.03 * A.low + 0.045 * beat, ...head(dt, live, calm) }
     full(pr.warp, src.tex, { tex: 0, t: idle * 1.2, dt: dt * calm, asp, zoom, beat: beat * 0.4,
@@ -517,19 +472,16 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     iconPass(1, idle, asp, 1, melt, m)
   }
 
-  // It looks toward the cursor anywhere on the page, and back ahead a second after it stops.
   const look = (e: PointerEvent) => {
     const r = root.getBoundingClientRect()
     H.tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1))
     H.ty = Math.max(-1, Math.min(1, 1 - (e.clientY - r.top) / r.height * 2))
-    // Full over the visualizer, about half at its edge, faint from across the page.
     const away = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) / Math.hypot(r.width, r.height)
     H.pull = 0.12 + 0.88 / (1 + (away * 2) ** 2)
     H.moved = performance.now()
   }
   addEventListener('pointermove', look, { passive: true })
 
-  // Only drawn while it can be seen.
   let seen = false
   const start = () => { if (!raf && seen && !failed && document.visibilityState === 'visible') { prev = performance.now(); H.awake = prev + FOLLOW_AFTER; raf = requestAnimationFrame(draw) } }
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0 }

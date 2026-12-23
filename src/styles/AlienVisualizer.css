@@ -21,8 +21,6 @@
   display: none;
 }
 
-/* The app's window on the Mac desktop, placed over where it is in the
-   2200×1980 screenshot underneath. */
 .alien-visualizer--desktop {
   aspect-ratio: 2200 / 1980;
   container-type: inline-size;
@@ -37,7 +35,6 @@
   overflow: hidden;
   border-radius: calc(22 / 2200 * 100cqw);
   background: #000;
-  /* The window's thin grey edge. */
   box-shadow: 0 0 0 calc(2 / 2200 * 100cqw) #2a2a2a;
 }
 

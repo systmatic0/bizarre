@@ -1,170 +1,141 @@
 import { useEffect, useRef } from 'react'
-import {
-  Application,
-  Assets,
-  Container,
-  DisplacementFilter,
-  Sprite,
-  Texture,
-} from 'pixi.js'
-import mainBackground from '../assets/main-bg-1.jpg'
+import mainBackground from '../assets/main-bg-1.webp'
 
-type PointerMoveEvent = {
-  global?: { x: number; y: number }
-  data?: {
-    global?: { x: number; y: number }
-  }
+const VERTEX = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`
+
+const FRAGMENT = `precision highp float;
+uniform sampler2D uImage;
+uniform vec2 uSize;
+uniform vec2 uBlob;
+float level(float t){
+  vec2 a=t<.28?mix(vec2(255.,1.),vec2(220.,.72),t/.28):t<.72?mix(vec2(220.,.72),vec2(138.,.32),(t-.28)/.44):mix(vec2(138.,.32),vec2(128.,0.),(t-.72)/.28);
+  return (a.x*a.y+128.*(1.-a.y))/255.;
 }
+void main(){
+  vec2 px=vec2(gl_FragCoord.x,uSize.y-gl_FragCoord.y);
+  float r=length((px-uBlob)/3.2);
+  float v=r>240.?128./255.:level(clamp((r-8.)/232.,0.,1.));
+  vec2 uv=clamp((px+(v-.5)*560.)/uSize,0.,1.);
+  gl_FragColor=vec4(texture2D(uImage,uv).rgb*.9,1.);
+}`
 
-function Background({ isQuiet }: { isQuiet: boolean }) {
+function Background() {
   const hostRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    let cancelled = false
-    let pixiApp: Application | null = null
+    const host = hostRef.current
+    if (!host) return
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: false })
+    if (!gl) return
+    host.appendChild(canvas)
 
-    const init = async () => {
-      if (!hostRef.current) return
-
-      const app = new Application()
-      await app.init({
-        resizeTo: hostRef.current,
-        antialias: true,
-      })
-
-      if (cancelled) {
-        app.destroy(true)
-        return
-      }
-
-      pixiApp = app
-      hostRef.current.appendChild(app.canvas)
-
-      await Assets.load([
-        mainBackground,
-      ])
-
-      if (cancelled) return
-
-      app.stage.eventMode = 'static'
-      app.stage.hitArea = app.screen
-
-      const container = new Container()
-      app.stage.addChild(container)
-
-      const displacementCanvas = document.createElement('canvas')
-      displacementCanvas.width = 512
-      displacementCanvas.height = 512
-      const context = displacementCanvas.getContext('2d')
-
-      if (!context) return
-
-      context.fillStyle = 'rgb(128, 128, 128)'
-      context.fillRect(0, 0, displacementCanvas.width, displacementCanvas.height)
-
-      const gradient = context.createRadialGradient(256, 256, 8, 256, 256, 240)
-      gradient.addColorStop(0, 'rgba(255, 255, 255, 1)')
-      gradient.addColorStop(0.28, 'rgba(220, 220, 255, 0.72)')
-      gradient.addColorStop(0.72, 'rgba(138, 138, 138, 0.32)')
-      gradient.addColorStop(1, 'rgba(128, 128, 128, 0)')
-
-      context.fillStyle = gradient
-      context.beginPath()
-      context.arc(256, 256, 240, 0, Math.PI * 2)
-      context.fill()
-
-      const displacementSprite = Sprite.from(Texture.from(displacementCanvas))
-      const displacementFilter = new DisplacementFilter({
-        sprite: displacementSprite,
-        scale: 560,
-      })
-
-      app.stage.addChild(displacementSprite)
-      container.filters = [displacementFilter]
-
-      displacementSprite.anchor.set(0.5)
-      displacementSprite.scale.set(3.2)
-
-      const bg = Sprite.from(mainBackground)
-      bg.width = app.screen.width
-      bg.height = app.screen.height
-      bg.alpha = 0.9
-      container.addChild(bg)
-
-      let targetX = app.screen.width * 0.5
-      let targetY = app.screen.height * 0.5
-      let currentX = targetX
-      let currentY = targetY
-      let lastPointerMoveAt = performance.now()
-      let idlePhase = 0
-      let wasIdle = false
-      let idleAnchorX = currentX
-      let idleAnchorY = currentY
-
-      displacementSprite.position.set(currentX - 25, currentY)
-
-      const onPointerMove = (event: PointerMoveEvent) => {
-        const global = event.global ?? event.data?.global
-        if (!global) return
-
-        lastPointerMoveAt = performance.now()
-        targetX = global.x
-        targetY = global.y
-      }
-
-      app.stage.on('mousemove', onPointerMove).on('touchmove', onPointerMove)
-
-      app.ticker.add((time) => {
-        const idleDuration = performance.now() - lastPointerMoveAt
-        const isIdle = idleDuration > 120
-
-        if (isIdle) {
-          if (!wasIdle) {
-            // Anchor the orbit at wherever the cursor left the blob.
-            idlePhase = 0
-            idleAnchorX = currentX
-            idleAnchorY = currentY
-            wasIdle = true
-          }
-
-          idlePhase += time.deltaTime * 0.01
-
-          const orbitX = Math.min(app.screen.width * 0.22, 220)
-          const orbitY = Math.min(app.screen.height * 0.16, 160)
-
-          // cos(0) - 1 = 0 and its derivative (-sin(0)) is also 0, so both
-          // axes start exactly at the anchor with zero velocity — the orbit
-          // grows organically out of the anchor point instead of pulling
-          // toward some unrelated point on a fixed ellipse the moment idle
-          // begins.
-          targetX = idleAnchorX + (Math.cos(idlePhase) - 1) * orbitX
-          targetY = idleAnchorY + (Math.cos(idlePhase * 0.78) - 1) * orbitY
-        } else {
-          wasIdle = false
-        }
-
-        const easing = 1 - Math.pow(1 - 0.14, time.deltaTime)
-        currentX += (targetX - currentX) * easing
-        currentY += (targetY - currentY) * easing
-
-        displacementSprite.position.set(currentX - 25, currentY)
-      })
-
-      app.renderer.on('resize', (newWidth: number, newHeight: number) => {
-        bg.width = newWidth
-        bg.height = newHeight
-      })
+    const shader = (type: number, source: string) => {
+      const s = gl.createShader(type)!
+      gl.shaderSource(s, source)
+      gl.compileShader(s)
+      return s
     }
+    const program = gl.createProgram()!
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, VERTEX))
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAGMENT))
+    gl.bindAttribLocation(program, 0, 'p')
+    gl.linkProgram(program)
+    gl.useProgram(program)
 
-    init()
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+    const uSize = gl.getUniformLocation(program, 'uSize')
+    const uBlob = gl.getUniformLocation(program, 'uBlob')
+
+    let width = 0
+    let height = 0
+    let ready = false
+    let frame = 0
+    let targetX = 0
+    let targetY = 0
+    let currentX = 0
+    let currentY = 0
+    let lastMoveAt = performance.now()
+    let lastFrameAt = lastMoveAt
+    let idlePhase = 0
+    let wasIdle = false
+    let anchorX = 0
+    let anchorY = 0
+
+    const resize = () => {
+      width = canvas.width = host.clientWidth
+      height = canvas.height = host.clientHeight
+      gl.viewport(0, 0, width, height)
+      gl.uniform2f(uSize, width, height)
+    }
+    resize()
+    targetX = currentX = width / 2
+    targetY = currentY = height / 2
+    const observer = new ResizeObserver(resize)
+    observer.observe(host)
+
+    const image = new Image()
+    image.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image)
+      ready = true
+    }
+    image.src = mainBackground
+
+    const onMove = (event: PointerEvent) => {
+      const rect = host.getBoundingClientRect()
+      const x = event.clientX - rect.left
+      const y = event.clientY - rect.top
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return
+      lastMoveAt = performance.now()
+      targetX = x
+      targetY = y
+    }
+    window.addEventListener('pointermove', onMove)
+
+    const tick = (now: number) => {
+      const delta = Math.min((now - lastFrameAt) / (1000 / 60), 4)
+      lastFrameAt = now
+      if (now - lastMoveAt > 120) {
+        if (!wasIdle) {
+          idlePhase = 0
+          anchorX = currentX
+          anchorY = currentY
+          wasIdle = true
+        }
+        idlePhase += delta * 0.01
+        targetX = anchorX + (Math.cos(idlePhase) - 1) * Math.min(width * 0.22, 220)
+        targetY = anchorY + (Math.cos(idlePhase * 0.78) - 1) * Math.min(height * 0.16, 160)
+      } else {
+        wasIdle = false
+      }
+      const easing = 1 - Math.pow(0.86, delta)
+      currentX += (targetX - currentX) * easing
+      currentY += (targetY - currentY) * easing
+      if (ready) {
+        gl.uniform2f(uBlob, currentX - 25, currentY)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
 
     return () => {
-      cancelled = true
-      pixiApp?.destroy(true)
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('pointermove', onMove)
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      canvas.remove()
     }
   }, [])
 
-  return <div ref={hostRef} className={`app-background${isQuiet ? ' app-background--quiet' : ''}`} aria-hidden='true' />
+  return <div ref={hostRef} className='app-background' aria-hidden='true' />
 }
 
 export default Background

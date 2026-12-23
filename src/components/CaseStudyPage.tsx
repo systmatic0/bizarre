@@ -12,12 +12,9 @@ type CaseStudyPageProps = {
   cover: { src: string; alt: string }
   meta: CaseStudyMetaItem[]
   next: { title: string; to: string }
-  // <section>s of text, with <Figure>s between them.
   children: ReactNode
 }
 
-// A full case study, all in one card like an open one on the homepage: title
-// and tag, the cover, the details, then the text.
 function CaseStudyPage({ title, tag, cover, meta, next, children }: CaseStudyPageProps) {
   return (
     <article className='home-page case-study-page'>
@@ -29,7 +26,7 @@ function CaseStudyPage({ title, tag, cover, meta, next, children }: CaseStudyPag
           <p>{tag}</p>
         </div>
 
-        <Figure images={[cover]} />
+        <Figure images={[cover]} isEager />
         <CaseStudyMeta items={meta} />
         {children}
       </div>

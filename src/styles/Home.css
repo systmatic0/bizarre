@@ -1,4 +1,3 @@
-/* One quiet column: small type, a row of links, then the work. */
 .home-page {
   width: 100%;
   max-width: 800px;
@@ -25,6 +24,18 @@
   color: var(--text);
 }
 
+.home-header__home {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: inherit;
+  border: 0;
+}
+
+.home-header__home:hover {
+  border: 0;
+}
+
 .home-header__logo {
   width: 14px;
   height: auto;
@@ -41,7 +52,15 @@
   flex: none;
   width: 88px;
   height: 88px;
+  overflow: hidden;
   border-radius: 20px;
+}
+
+.home-intro__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .home-intro h1,
@@ -52,13 +71,22 @@
   line-height: 1.6;
 }
 
-/* As heavy as the links in the text. */
 .home-intro h1 {
   font-weight: 500;
 }
 
 .home-intro p {
   margin-top: 8px;
+}
+
+.home-intro a {
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.home-intro a:hover {
+  color: var(--text-hover);
+  border-color: var(--text-hover);
 }
 
 .home-links {
@@ -90,7 +118,6 @@
   outline-offset: 2px;
 }
 
-/* The latest Last.fm track, at the far end of the links. */
 .recent-track {
   display: flex;
   align-items: center;
@@ -108,7 +135,6 @@
   color: var(--text-hover);
 }
 
-/* Three equaliser bars, drawn as backgrounds that change height. */
 .recent-track__bars {
   --bar: linear-gradient(var(--text) 0 0) no-repeat;
   flex: none;
@@ -157,7 +183,6 @@
 }
 
 @media (max-width: 640px) {
-  /* In line with the images in the cards: their 1px border and 8px margin. */
   .home-header,
   .home-intro,
   .home-links {

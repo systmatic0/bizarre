@@ -15,8 +15,6 @@ const API_KEY = import.meta.env.VITE_LASTFM_API_KEY as string | undefined
 const USERNAME = import.meta.env.VITE_LASTFM_USERNAME as string | undefined
 const POLL_INTERVAL_MS = 90_000
 
-// The last track scrobbled to Last.fm, as one line linking to the profile.
-// Renders nothing until there's a track, or if Last.fm can't be reached.
 function RecentTrack() {
   const [label, setLabel] = useState<string | null>(null)
 
@@ -45,7 +43,7 @@ function RecentTrack() {
         const track = Array.isArray(tracks) ? tracks[0] : tracks
         if (track) setLabel(`${track.name} - ${track.artist['#text']}`)
       } catch {
-        // Offline or aborted: keep whatever was showing.
+        return
       }
     }
 

@@ -1,20 +1,16 @@
 .case-study {
-  /* The border is a light that follows the cursor: PageLayout moves it by
-     setting --glow-x/-y/-alpha, as it does for .container. */
   background:
     linear-gradient(var(--surface-solid), var(--surface-solid)) padding-box,
     radial-gradient(
         600px circle at var(--glow-x, 50%) var(--glow-y, 0%),
-        rgba(177, 241, 203, var(--glow-alpha, 0.12)),
-        rgba(177, 241, 203, 0.08)
+        rgba(var(--accent), var(--glow-alpha, 0.12)),
+        rgba(var(--accent), 0.08)
       )
       border-box;
   border: 1px solid transparent;
   border-radius: 24px;
 }
 
-/* Cards, and the images of a case study, rise into place as they scroll in,
-   tied to the scroll itself. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .case-study,
@@ -42,7 +38,6 @@
   font: inherit;
 }
 
-/* Two classes, to outrank the global button and button:hover styles. */
 .case-study .case-study__toggle {
   display: flex;
   align-items: center;
@@ -71,18 +66,15 @@
   inset: 0;
 }
 
-/* index.css gives every focused button a thick ring, even after a click. */
 .case-study .case-study__toggle:focus {
   outline: none;
 }
 
-/* Keyboard only: a thin line on the card's own edge. */
 .case-study:has(.case-study__toggle:focus-visible) {
   outline: 1px solid var(--text);
   outline-offset: -1px;
 }
 
-/* Undoes the global span highlight, which is meant for prose. */
 .case-study__title {
   flex: 1;
   padding: 0;
@@ -96,13 +88,10 @@
   border-radius: 999px;
 }
 
-/* Only there to swap in a still: the image inside is what's laid out. */
 .case-study picture {
   display: contents;
 }
 
-/* All the same size, open or closed: the Website Builder video's 16:10, so
-   it shows whole; other covers are cropped to fit. */
 .case-study__cover {
   display: block;
   width: calc(100% - 16px);
@@ -113,7 +102,6 @@
   border-radius: 16px;
 }
 
-/* Several images side by side, together the size of one cover. */
 .case-study__cover--row {
   display: grid;
   grid-auto-flow: column;
@@ -133,8 +121,6 @@
   border-radius: 16px;
 }
 
-/* The live visualizer in a cover: at its own proportions, its sides cropped
-   as the stills' beside it are, so the window stays where the screenshot has it. */
 .case-study__cover-cell {
   position: relative;
   overflow: hidden;
@@ -149,14 +135,10 @@
   transform: translateX(-50%);
 }
 
-/* Clicking an image closes the card, rather than opening it at full size as on
-   a case study's own page. */
 .case-study .figure__images .figure__image {
   cursor: pointer;
 }
 
-/* Tapping around an open card closes it, but iOS Safari only sends taps on
-   plain areas if they look clickable. */
 @media (hover: none) {
   .app-scroll:has(.case-study.is-open) {
     cursor: pointer;
@@ -164,8 +146,6 @@
   }
 }
 
-/* 0fr/1fr animates to the content's real height without knowing it upfront.
-   visibility keeps a closed panel's links out of the tab order. */
 .case-study__panel {
   display: grid;
   grid-template-rows: 0fr;
@@ -183,8 +163,6 @@
 
 .case-study__clip {
   min-height: 0;
-  /* Not hidden, which would make this the scroller its images' rise-in is
-     tied to. */
   overflow: clip;
 }
 
@@ -229,8 +207,30 @@
   border-color: var(--text-hover);
 }
 
-/* Side by side, each label above its value. The last one gets the spare width,
-   as it's the longest. */
+.case-study__description .case-study__read {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--surface-solid);
+  background: var(--text);
+  border: 0;
+  border-radius: 999px;
+  transition: background 0.15s ease;
+}
+
+.case-study__description .case-study__read:hover {
+  color: var(--surface-solid);
+  background: var(--text-hover);
+}
+
+.case-study__description .case-study__read:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .case-study__meta {
   display: grid;
   grid-template-columns: 160px 100px minmax(0, 1fr);
@@ -252,12 +252,10 @@
 }
 
 @media (max-width: 640px) {
-  /* Half the usual indent from the images, for the title and text alike. */
   .case-study .case-study__toggle {
     padding-inline: 14px;
   }
 
-  /* The third has a row to itself, so it isn't squeezed into a sliver. */
   .case-study__meta {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }

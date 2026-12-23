@@ -1,19 +1,31 @@
 import { useEffect, useRef } from 'react'
-import { startAlienVisualizer } from './alienScene'
 import '../styles/AlienVisualizer.css'
 
-// The Unforgettable Sound's visualizer, live. The still stays underneath: it
-// shows until the first frame, and instead of it where WebGL 2 isn't there.
-//
-// With `onDesktop`, the still is a screenshot of the app's visualizer window on
-// the Mac desktop, and the live one is drawn into that window, in its place.
 function AlienVisualizer({ poster, alt, onDesktop }: { poster: string; alt: string; onDesktop?: boolean }) {
   const ref = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const root = ref.current
     if (!root) return
-    return startAlienVisualizer(root, '/unforgettable-sound/alien.svg') ?? undefined
+    let stop: (() => void) | null = null
+    let isCancelled = false
+    let idle = 0
+    const start = () => {
+      const run = () =>
+        import('./alienScene').then(({ startAlienVisualizer }) => {
+          if (!isCancelled) stop = startAlienVisualizer(root, '/unforgettable-sound/alien.svg')
+        })
+      idle = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 2000 }) : window.setTimeout(run, 200)
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => {
+      isCancelled = true
+      window.removeEventListener('load', start)
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle)
+      else window.clearTimeout(idle)
+      stop?.()
+    }
   }, [])
 
   if (onDesktop) {
@@ -21,7 +33,6 @@ function AlienVisualizer({ poster, alt, onDesktop }: { poster: string; alt: stri
       <div className='alien-visualizer alien-visualizer--desktop' role='img' aria-label={alt}>
         <img src={poster} alt='' />
         <div ref={ref} className='alien-visualizer__window' />
-        {/* Over the drawing, as the window's own buttons are. */}
         <div className='alien-visualizer__lights' aria-hidden='true'>
           <i />
           <i />
