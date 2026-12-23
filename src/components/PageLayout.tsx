@@ -2,7 +2,6 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import Background from './Background'
 import Logo from './Logo'
-import Navbar from './Navbar'
 import SiteFooter from './SiteFooter'
 import { Link } from 'react-router-dom'
 
@@ -26,7 +25,7 @@ function PageLayout({ children }: PageLayoutProps) {
   const contentRef = useRef<HTMLDivElement | null>(null)
   // The homepage and case studies are a plain column: the background is dimmed,
   // and the logo sits in the page's own header.
-  const isCompact = location.pathname === '/' || location.pathname.startsWith('/docs/')
+  const isCompact = location.pathname === '/' || location.pathname === '/photos' || location.pathname.startsWith('/docs/')
   const contentClassName = isCompact ? 'app-content app-content--compact' : 'app-content'
 
   useEffect(() => {
@@ -173,7 +172,6 @@ function PageLayout({ children }: PageLayoutProps) {
             <SiteFooter />
           </div>
         </div>
-        <Navbar />
       </div>
     </div>
 

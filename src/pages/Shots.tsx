@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import ImageViewer from '../components/ImageViewer'
+import PageHeader from '../components/PageHeader'
+import '../styles/Shots.css'
 
 type PhotoCategory = 'color' | 'bw'
 
@@ -14,6 +17,8 @@ const blackAndWhitePhotos = Array.from({ length: 19 }, (_, index) => ({
 
 function Shots() {
   const [activeCategory, setActiveCategory] = useState<PhotoCategory>('color')
+  // The photo open at full size, if any.
+  const [viewedIndex, setViewedIndex] = useState<number | null>(null)
 
   const visiblePhotos = useMemo(
     () => (activeCategory === 'color' ? colorPhotos : blackAndWhitePhotos),
@@ -28,51 +33,60 @@ function Shots() {
     }
   }, [activeCategory])
 
+  const filters: { value: PhotoCategory; label: string }[] = [
+    { value: 'color', label: 'Color' },
+    { value: 'bw', label: 'B&W' },
+  ]
+
   return (
-    <div className='photos-page'>
-      <section className='photos-hero'>
-        <div className='photos-hero__meta'>
-          <h1>Shots</h1>
-          <p>I take my shots on a film.</p>
-        </div>
+    <div className='home-page shots-page'>
+      <PageHeader hasBack={false} />
 
-        <div className='photos-filter' role='tablist' aria-label='Photo categories'>
+      <div className='shots-intro'>
+        <h1>Photos</h1>
+        <p>I take my shots on a film.</p>
+      </div>
+
+      <div className='home-links shots-filter' role='tablist' aria-label='Photo categories'>
+        {filters.map((filter) => (
           <button
+            key={filter.value}
             type='button'
             role='tab'
-            aria-selected={activeCategory === 'color'}
-            className={`photos-filter__button${activeCategory === 'color' ? ' is-active' : ''}`}
-            onClick={() => setActiveCategory('color')}
+            aria-selected={activeCategory === filter.value}
+            className={`home-links__pill shots-filter__button${activeCategory === filter.value ? ' is-active' : ''}`}
+            onClick={() => {
+              setActiveCategory(filter.value)
+              setViewedIndex(null)
+            }}
           >
-            Color
+            {filter.label}
           </button>
+        ))}
+      </div>
 
+      <section className='shots-grid' aria-label='Photos' aria-live='polite'>
+        {visiblePhotos.map((photo, index) => (
           <button
+            key={photo.src}
             type='button'
-            role='tab'
-            aria-selected={activeCategory === 'bw'}
-            className={`photos-filter__button${activeCategory === 'bw' ? ' is-active' : ''}`}
-            onClick={() => setActiveCategory('bw')}
+            className='shots-grid__photo'
+            aria-label={`View full size: ${photo.alt}`}
+            onClick={() => setViewedIndex(index)}
           >
-            B&amp;W
+            <img src={photo.src} alt='' loading='lazy' />
           </button>
-        </div>
+        ))}
       </section>
 
-      <section className='photos-gallery' aria-live='polite'>
-        <div className='photos-grid'>
-          {visiblePhotos.map((photo) => (
-            <div key={photo.src} className='photos-grid__item container'>
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                className='photos-grid__image'
-                loading='lazy'
-              />
-            </div>
-          ))}
-        </div>
-      </section>
+      {viewedIndex !== null && (
+        <ImageViewer
+          images={visiblePhotos}
+          index={viewedIndex}
+          onChange={setViewedIndex}
+          onClose={() => setViewedIndex(null)}
+        />
+      )}
     </div>
   )
 }

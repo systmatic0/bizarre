@@ -52,6 +52,11 @@
   line-height: 1.6;
 }
 
+/* As heavy as the links in the text. */
+.home-intro h1 {
+  font-weight: 500;
+}
+
 .home-intro p {
   margin-top: 8px;
 }

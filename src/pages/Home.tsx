@@ -1,31 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CaseStudy from '../components/CaseStudy'
 import Logo from '../components/Logo'
+import HeaderNav from '../components/HeaderNav'
 import RecentTrack from '../components/RecentTrack'
-import { scrambleElementOnce } from '../components/scrambleText'
 import { contactLinks } from '../components/contactLinks'
 import '../styles/Home.css'
 
 function Home() {
-  const headingRef = useRef<HTMLHeadingElement | null>(null)
   // Title of the one open project, if any. The first one starts open.
-  const [openTitle, setOpenTitle] = useState<string | null>('The Unforgettable Sound')
+  const [openTitle, setOpenTitle] = useState<string | null>('Website Builder')
 
   const openProps = (title: string) => ({
     isOpen: openTitle === title,
     onToggle: () => setOpenTitle((current) => (current === title ? null : title)),
   })
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    // Next frame, so a remount in between can't scramble it twice.
-    const frame = window.requestAnimationFrame(() => {
-      if (headingRef.current) scrambleElementOnce(headingRef.current)
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [])
 
   return (
     <div className='home-page'>
@@ -34,15 +23,18 @@ function Home() {
           <Logo className='home-header__logo' />
           Karl Simmer
         </p>
-        <p>Tallinn, Estonia</p>
+        <HeaderNav />
       </header>
 
       <div className='home-intro'>
         <img className='home-intro__photo' src='/karl.jpg' alt='Karl Simmer' width={88} height={88} />
         <div>
-          <h1 ref={headingRef}>Hello there explorer.</h1>
+          <h1>Hello there explorer.</h1>
           <p>
             I'm Karl, a design engineer. I design products and design systems, and help build them in code, including for two <a href='https://www.lift99.co/walloffame' target='_blank' rel='noopener noreferrer'>#EstonianMafia</a> startups.
+          </p>
+          <p>
+            Right now I'm Lead Product Designer at <a href='https://www.siteminder.com' target='_blank' rel='noopener noreferrer'>SiteMinder</a>.
           </p>
         </div>
       </div>
@@ -63,9 +55,54 @@ function Home() {
 
       <section className='home-work' aria-label='Work'>
         <CaseStudy
+          title='Website Builder'
+          {...openProps('Website Builder')}
+          tag='B2B SaaS'
+          description={[
+            <>SiteMinder's website builder for small independent hotels, rebuilt from scratch and connected to the Little Hotelier booking engine, so guests book direct instead of through OTAs.</>,
+            <>I designed the hotelier side end to end. Onboarding writes the first version of the site from three questions and the property data SiteMinder already has. In the page editor you change text right on the page and add sections from a library. Around it sit the theme settings, plus the extranet pages for publishing, domains and translations.</>,
+            <>Most of the design work happened in working prototypes rather than static screens. I built them with <span>Claude Code</span> in SiteMinder's prototyping environment, using the real SUI components, across close to 20 versions of the editor, onboarding and extranet. Figma held the components and handoff specs, FigJam the flows, and a documentation repo the research, personas and decisions behind them.</>,
+          ]}
+          meta={[
+            {
+              label: 'Role',
+              value: 'Lead Product Designer',
+            },
+            {
+              label: 'Year',
+              value: '2026',
+            },
+            {
+              label: 'Built with',
+              value: 'Figma, Vue, SUI, Claude Code',
+            },
+          ]}
+          media={[
+            {
+              layout: 'stack',
+              images: [
+                {
+                  src: '/website-builder/editor-still.webp',
+                  // The larger size only for wide, sharp screens; AV1 where it plays, H.264 elsewhere.
+                  video: [
+                    { src: '/website-builder/editor-2400-av1.mp4', type: 'video/mp4; codecs="av01.0.12M.08"', media: '(min-width: 641px) and (min-resolution: 1.5dppx)' },
+                    { src: '/website-builder/editor-2400-h264.mp4', type: 'video/mp4', media: '(min-width: 641px) and (min-resolution: 1.5dppx)' },
+                    { src: '/website-builder/editor-1440-av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"' },
+                    { src: '/website-builder/editor-1440-h264.mp4', type: 'video/mp4' },
+                  ],
+                  position: 'top',
+                  alt: 'Page editor: choosing which blocks a section shows, typing its body text in place, picking its layout and moving it down the page; then in theme settings, switching fonts, corner radius and a dark theme',
+                },
+              ],
+            },
+          ]}
+        />
+
+        <CaseStudy
           title='The Unforgettable Sound'
           {...openProps('The Unforgettable Sound')}
-          tag='Mac app'
+          coverRow={['/unforgettable-sound/visualizer-desktop-1100.webp', '/unforgettable-sound/fmode-1100.webp']}
+          tag='Side project'
           description={[
             <>My own music files and Spotify in one Mac app.</>,
             <>It's connected to the <span>Last.fm API</span>: the app sends every song I finish there, and shows my top artists and songs from it.</>,
@@ -91,13 +128,14 @@ function Home() {
               layout: 'stack',
               images: [
                 {
-                  src: '/unforgettable-sound/albums.jpg',
-                  alt: 'The Unforgettable Sound album library',
+                  src: '/unforgettable-sound/playing-960.webp',
+                  srcSet: '/unforgettable-sound/playing-960.webp 960w, /unforgettable-sound/playing-1600.webp 1600w',
+                  alt: 'An album page with its songs, times and play counts, one of them playing',
                 },
                 {
-                  src: '/unforgettable-sound/visualizer-poster.jpg',
-                  video: '/unforgettable-sound/visualizer.mp4',
-                  alt: 'Visualizer: the glowing alien headbanging to the beat',
+                  src: '/unforgettable-sound/albums-960.webp',
+                  srcSet: '/unforgettable-sound/albums-960.webp 960w, /unforgettable-sound/albums-1600.webp 1600w',
+                  alt: 'The album library, with the playing album marked',
                 },
               ],
             },
@@ -105,12 +143,14 @@ function Home() {
               layout: 'grid-2',
               images: [
                 {
-                  src: '/unforgettable-sound/album.jpg',
-                  alt: 'Album page',
+                  src: '/unforgettable-sound/visualizer-desktop-1100.webp',
+                  isVisualizer: true,
+                  onDesktop: true,
+                  alt: 'Visualizer: the glowing alien headbanging to the beat in its window on the Mac desktop, looking toward the cursor',
                 },
                 {
-                  src: '/unforgettable-sound/devices.jpg',
-                  alt: 'iPod sync on the Devices page',
+                  src: '/unforgettable-sound/fmode-1100.webp',
+                  alt: 'A small window with just the playing song: its cover, details, what plays next and the controls',
                 },
               ],
             },
@@ -120,6 +160,7 @@ function Home() {
         <CaseStudy
           title='Moon Design System'
           {...openProps('Moon Design System')}
+          coverRow={['/moon/buttonproperties.jpg', '/moon/tagproperties.jpg', '/moon/avatarproperties.jpg']}
           tag='Design system'
           description={[
             <>Moon Design System is an open-source, multi-framework design system used across Figma, CSS, React, and LiveView.</>,
@@ -150,15 +191,6 @@ function Home() {
           ]}
           media={[
             {
-              layout: 'stack',
-              images: [
-                {
-                  src: '/moon/tokens.jpg',
-                  alt: 'Tokens',
-                },
-              ],
-            },
-            {
               layout: 'grid-3',
               images: [
                 {
@@ -179,9 +211,14 @@ function Home() {
               layout: 'stack',
               images: [
                 {
-                  src: '/moon/variablesmanagement.jpg',
-                  alt: 'Tag component',
+                  src: '/moon/tokens.jpg',
+                  alt: 'Tokens',
                 },
+              ],
+            },
+            {
+              layout: 'stack',
+              images: [
                 {
                   src: '/moon/variables.jpg',
                   alt: 'Variables',
@@ -194,7 +231,7 @@ function Home() {
         <CaseStudy
           title='Fudy Order & Pay'
           {...openProps('Fudy Order & Pay')}
-          tag='QR ordering'
+          tag='Hospitality tech'
           description={[
             <>I led the product design of a QR-ordering product for restaurants, bars and other venues.</>,
             <>Fudy was transitioning from a food delivery service, where customer and restaurant staff interactions were entirely online. With <span>Order & Pay</span>, we focused on creating an immediate, personal in-person dining experience.</>,
@@ -224,10 +261,6 @@ function Home() {
                 },
                 {
                   src: '/fudy/story-reference-2.jpg',
-                  alt: 'Fudy Order & Pay',
-                },
-                {
-                  src: '/fudy/story-reference-3.jpg',
                   alt: 'Fudy Order & Pay',
                 },
               ],
@@ -264,7 +297,7 @@ function Home() {
         <CaseStudy
           title='Tempus'
           {...openProps('Tempus')}
-          tag='DeFi'
+          tag='Web3'
           description={[
             <>Tempus operates in the Web3 space. I contributed as a contractor to three DeFi projects: Nostra, WenWin, and Raft.</>,
             <><span>Nostra</span> is a decentralized exchange for lending, borrowing and trading crypto. <span>WenWin</span> is a blockchain lottery on Ethereum network and <span>Raft</span> is a platform to deposit collateral and earn yield.</>,
@@ -307,7 +340,7 @@ function Home() {
         <CaseStudy
           title='Freya Foodbar'
           {...openProps('Freya Foodbar')}
-          tag='Website'
+          tag='WordPress'
           cover='/freya/menu.jpg'
           description={[
             <>Designed and implemented the website in WordPress using Elementor templates and reusable page structures.</>,
@@ -351,7 +384,7 @@ function Home() {
         <CaseStudy
           title='Motiveer'
           {...openProps('Motiveer')}
-          tag='Landing page'
+          tag='HR tech'
           cover='/motiveer/creative-7.jpg'
           description={[
             <>Motiveer is an AI-powered employee development platform. I designed a landing page and created visual content with Midjourney.</>,

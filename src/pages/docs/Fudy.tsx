@@ -200,6 +200,8 @@ function Fudy() {
         </p>
       </section>
 
+      <Figure images={[{ src: '/fudy/story-reference-3.jpg', alt: 'Fudy Order & Pay' }]} />
+
       <section>
         <h2>Conclusion</h2>
         <p>

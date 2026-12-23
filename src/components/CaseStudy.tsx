@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import AlienVisualizer from './AlienVisualizer'
 import CaseStudyMeta, { type CaseStudyMetaItem } from './CaseStudyMeta'
 import '../styles/CaseStudy.css'
 import '../styles/Figure.css'
@@ -6,8 +7,19 @@ import '../styles/Figure.css'
 type CaseStudyImage = {
   src: string
   alt: string
-  // A looping, muted clip instead of a still: `src` is the poster frame.
-  video?: string
+  // The visualizer, drawn live, instead of a still: `src` is shown until it starts.
+  isVisualizer?: boolean
+  // For the visualizer: `src` shows it in its window on the Mac desktop, and it's drawn there.
+  onDesktop?: boolean
+  // The same image in more widths, for sharper screens, as in an <img> srcset.
+  srcSet?: string
+  // For an animated `src`: a still shown instead to people who prefer less motion.
+  still?: string
+  // Which part stays in view where the image is cropped, as in CSS object-position.
+  position?: string
+  // A looping video in its place, in the order the browser should try them.
+  // `src` is its poster, and all that people who prefer less motion see.
+  video?: { src: string; type: string; media?: string }[]
 }
 
 type CaseStudyMediaBlock = {
@@ -26,6 +38,8 @@ type CaseStudyProps = {
   onToggle: () => void
   // `src` of the image to show on the closed card. Defaults to the first one.
   cover?: string
+  // Instead of `cover`: several images side by side as the cover, by `src`.
+  coverRow?: string[]
 }
 
 const prefersReducedMotion =
@@ -87,30 +101,37 @@ function scrollToCard(card: HTMLElement) {
   frame = window.requestAnimationFrame(step)
 }
 
-// A clip among the images. It only loads and plays while it's on screen.
-function CaseStudyVideo({ image }: { image: CaseStudyImage }) {
-  const ref = useRef<HTMLVideoElement | null>(null)
+// How wide card images are shown: the card's width less its padding.
+const IMAGE_SIZES = '(max-width: 640px) calc(100vw - 50px), 782px'
 
-  useEffect(() => {
-    const video = ref.current
-    if (!video || prefersReducedMotion) return
+// An image or a looping video, or for people who prefer less motion, a still.
+function CaseStudyPicture({ image, className, loading }: { image: CaseStudyImage; className?: string; loading?: 'lazy' }) {
+  const style = image.position ? { objectPosition: image.position } : undefined
+  if (image.video && !prefersReducedMotion) {
+    return (
+      <video className={className} poster={image.src} aria-label={image.alt} style={style} autoPlay muted loop playsInline preload='auto'>
+        {image.video.map((source) => (
+          <source key={source.src} src={source.src} type={source.type} media={source.media} />
+        ))}
+      </video>
+    )
+  }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) video.play().catch(() => {})
-      else video.pause()
-    })
-    observer.observe(video)
-    return () => observer.disconnect()
-  }, [])
-
+  const img = (
+    <img className={className} src={image.src} srcSet={image.srcSet} sizes={image.srcSet ? IMAGE_SIZES : undefined} alt={image.alt} loading={loading} style={style} />
+  )
+  if (!image.still) return img
   return (
-    <video ref={ref} src={image.video} poster={image.src} aria-label={image.alt} muted loop playsInline preload='none' />
+    <picture>
+      <source media='(prefers-reduced-motion: reduce)' srcSet={image.still} />
+      {img}
+    </picture>
   )
 }
 
 // One project: a card with a title, a tag and a cover, which opens in place to
 // the full write-up, followed by the rest of the images.
-function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cover }: CaseStudyProps) {
+function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cover, coverRow }: CaseStudyProps) {
   // The other images only start loading once the card is hovered or opened.
   const [hasLoadedAll, setHasLoadedAll] = useState(isOpen)
   const panelId = useId()
@@ -145,9 +166,11 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
   }, [isOpen, close])
 
   const allImages = media.flatMap((block) => block.images)
-  const coverImage = allImages.find((image) => image.src === cover) ?? allImages[0]
+  const coverImages = coverRow
+    ? allImages.filter((image) => coverRow.includes(image.src))
+    : [allImages.find((image) => image.src === cover) ?? allImages[0]]
   const otherBlocks = media
-    .map((block) => ({ ...block, images: block.images.filter((image) => image !== coverImage) }))
+    .map((block) => ({ ...block, images: block.images.filter((image) => !coverImages.includes(image)) }))
     .filter((block) => block.images.length > 0)
 
   return (
@@ -172,7 +195,22 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
             <span className='case-study__tag'>{tag}</span>
           </button>
         </h2>
-        <img className='case-study__cover' src={coverImage.src} alt={coverImage.alt} loading='lazy' />
+        {coverImages.length > 1 ? (
+          <div className='case-study__cover case-study__cover--row'>
+            {coverImages.map((image) =>
+              // The visualizer drawn live, open or closed (it rests while out of view).
+              image.isVisualizer ? (
+                <div key={image.src} className='case-study__cover-cell'>
+                  <AlienVisualizer poster={image.src} alt={image.alt} onDesktop={image.onDesktop} />
+                </div>
+              ) : (
+                <CaseStudyPicture key={image.src} image={image} loading='lazy' />
+              ),
+            )}
+          </div>
+        ) : (
+          <CaseStudyPicture image={coverImages[0]} className='case-study__cover' loading='lazy' />
+        )}
       </div>
 
       <div className='case-study__panel' id={panelId}>
@@ -194,7 +232,8 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
                   {block.images.map((image) => (
                     // Closes the card. Only a shortcut: the title does it too.
                     <div key={image.src} className='figure__image' onClick={close}>
-                      {image.video ? <CaseStudyVideo image={image} /> : <img src={image.src} alt={image.alt} />}
+                      {/* Only drawn while the card is open. */}
+                      {image.isVisualizer && isOpen ? <AlienVisualizer poster={image.src} alt={image.alt} onDesktop={image.onDesktop} /> : <CaseStudyPicture image={image} />}
                     </div>
                   ))}
                 </div>

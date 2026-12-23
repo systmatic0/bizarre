@@ -96,14 +96,57 @@
   border-radius: 999px;
 }
 
-/* The same height open or closed. */
+/* Only there to swap in a still: the image inside is what's laid out. */
+.case-study picture {
+  display: contents;
+}
+
+/* All the same size, open or closed: the Website Builder video's 16:10, so
+   it shows whole; other covers are cropped to fit. */
 .case-study__cover {
   display: block;
   width: calc(100% - 16px);
-  height: 380px;
+  height: auto;
+  aspect-ratio: 16 / 10;
   margin: 0 8px 8px;
   object-fit: cover;
   border-radius: 16px;
+}
+
+/* Several images side by side, together the size of one cover. */
+.case-study__cover--row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  border-radius: 0;
+}
+
+.case-study__cover--row > img,
+.case-study__cover--row > picture > img,
+.case-study__cover-cell {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+/* The live visualizer in a cover: at its own proportions, its sides cropped
+   as the stills' beside it are, so the window stays where the screenshot has it. */
+.case-study__cover-cell {
+  position: relative;
+  overflow: hidden;
+}
+
+.case-study__cover-cell > .alien-visualizer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  transform: translateX(-50%);
 }
 
 /* Clicking an image closes the card, rather than opening it at full size as on
@@ -225,10 +268,6 @@
 
   .case-study__text {
     padding-inline: 6px;
-  }
-
-  .case-study__cover {
-    height: 220px;
   }
 }
 

@@ -1,0 +1,65 @@
+.alien-visualizer {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #000;
+}
+
+.alien-visualizer img,
+.alien-visualizer__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.alien-visualizer__canvas {
+  display: block;
+}
+
+.alien-visualizer.is-failed .alien-visualizer__canvas {
+  display: none;
+}
+
+/* The app's window on the Mac desktop, placed over where it is in the
+   2200×1980 screenshot underneath. */
+.alien-visualizer--desktop {
+  aspect-ratio: 2200 / 1980;
+  container-type: inline-size;
+}
+
+.alien-visualizer__window {
+  position: absolute;
+  left: calc(651 / 2200 * 100%);
+  top: calc(210 / 1980 * 100%);
+  width: calc(897 / 2200 * 100%);
+  height: calc(1595 / 1980 * 100%);
+  overflow: hidden;
+  border-radius: calc(22 / 2200 * 100cqw);
+  background: #000;
+  /* The window's thin grey edge. */
+  box-shadow: 0 0 0 calc(2 / 2200 * 100cqw) #2a2a2a;
+}
+
+.alien-visualizer__lights {
+  position: absolute;
+  left: calc(670 / 2200 * 100%);
+  top: calc(224 / 1980 * 100%);
+  display: flex;
+  gap: calc(16 / 2200 * 100cqw);
+}
+
+.alien-visualizer__lights i {
+  width: calc(24 / 2200 * 100cqw);
+  height: calc(24 / 2200 * 100cqw);
+  border-radius: 50%;
+  background: #ed6a5e;
+}
+
+.alien-visualizer__lights i:nth-child(2) {
+  background: #f5bf4f;
+}
+
+.alien-visualizer__lights i:nth-child(3) {
+  background: #61c554;
+}

@@ -15,7 +15,9 @@ function App() {
     <PageLayout>
       <Routes>
         <Route path='/' element={<Home />} />
-        <Route path='/shots' element={<Shots />} />
+        <Route path='/photos' element={<Shots />} />
+        {/* Its old address. */}
+        <Route path='/shots' element={<Navigate to='/photos' replace />} />
         <Route path='/tunes' element={<Tunes />} />
         <Route path='/docs/moon' element={<Moon />} />
         <Route path='/docs/fudy' element={<Fudy />} />
