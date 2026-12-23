@@ -410,7 +410,7 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
   }
   // The head: it turns toward the cursor (and back to the middle when the mouse rests), and
   // bangs to the song's tempo, toward wherever it's looking.
-  const H = { awake: 0, tx: 0, ty: 0, moved: -1e9, gx: 0, gy: 0, b: 0, v: 0, bx: 0, by: -1, r: 0, amp: 0 }
+  const H = { awake: 0, pull: 0, tx: 0, ty: 0, moved: -1e9, gx: 0, gy: 0, b: 0, v: 0, bx: 0, by: -1, r: 0, amp: 0 }
   // Where in the nod it is now: 1 down (exactly on the beat), -0.2 up between two.
   function nod(pos: number) {
     const i = Math.floor(pos / beatLength), f = pos / beatLength - i, ease = (x: number) => x * x * (3 - 2 * x)
@@ -423,7 +423,8 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     // Slower to follow than in the app (7), so it turns after the cursor
     // lazily, and back to the middle after two seconds of stillness rather than six.
     // Coming into view, it looks ahead a moment first.
-    const now = performance.now(), there = now - H.moved < 2000 && now > H.awake ? 1 : 0, f = 1 - Math.exp(-dt * 2.2)
+    // How hard the cursor pulls (H.pull, in look): turning further and quicker the closer it is.
+    const now = performance.now(), there = now - H.moved < 2000 && now > H.awake ? H.pull : 0, f = 1 - Math.exp(-dt * 2.2 * (0.4 + H.pull))
     H.gx += (H.tx * there - H.gx) * f
     H.gy += (H.ty * there - H.gy) * f
     const x = H.gx * 0.8, y = -1 + 0.5 * H.gy, l = Math.hypot(x, y)
@@ -521,6 +522,9 @@ export function startAlienVisualizer(root: HTMLElement, iconSrc: string): (() =>
     const r = root.getBoundingClientRect()
     H.tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1))
     H.ty = Math.max(-1, Math.min(1, 1 - (e.clientY - r.top) / r.height * 2))
+    // Full over the visualizer, about half at its edge, faint from across the page.
+    const away = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) / Math.hypot(r.width, r.height)
+    H.pull = 0.12 + 0.88 / (1 + (away * 2) ** 2)
     H.moved = performance.now()
   }
   addEventListener('pointermove', look, { passive: true })

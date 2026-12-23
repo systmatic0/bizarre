@@ -7,9 +7,13 @@ import RecentTrack from '../components/RecentTrack'
 import { contactLinks } from '../components/contactLinks'
 import '../styles/Home.css'
 
+// The Website Builder case study is only shown while developing: the live
+// site leaves it out, and the build leaves out its files (vite.config.ts).
+const SHOW_SITEMINDER = import.meta.env.DEV
+
 function Home() {
-  // Title of the one open project, if any. The first one starts open.
-  const [openTitle, setOpenTitle] = useState<string | null>('Website Builder')
+  // Title of the one open project, if any. The music app starts open.
+  const [openTitle, setOpenTitle] = useState<string | null>('The Unforgettable Sound')
 
   const openProps = (title: string) => ({
     isOpen: openTitle === title,
@@ -54,6 +58,7 @@ function Home() {
       </div>
 
       <section className='home-work' aria-label='Work'>
+        {SHOW_SITEMINDER && (
         <CaseStudy
           title='Website Builder'
           {...openProps('Website Builder')}
@@ -97,6 +102,8 @@ function Home() {
             },
           ]}
         />
+
+        )}
 
         <CaseStudy
           title='The Unforgettable Sound'

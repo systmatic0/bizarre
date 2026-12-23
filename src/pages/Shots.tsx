@@ -6,12 +6,12 @@ import '../styles/Shots.css'
 type PhotoCategory = 'color' | 'bw'
 
 const colorPhotos = Array.from({ length: 28 }, (_, index) => ({
-  src: `/photos/color/image-${index + 1}.jpg`,
+  src: `/film/color/image-${index + 1}.jpg`,
   alt: `Color photo ${index + 1}`,
 }))
 
 const blackAndWhitePhotos = Array.from({ length: 19 }, (_, index) => ({
-  src: `/photos/bw/image-${index + 1}.jpg`,
+  src: `/film/bw/image-${index + 1}.jpg`,
   alt: `Black and white photo ${index + 1}`,
 }))
 
