@@ -150,7 +150,7 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
   return (
     <article className={`case-study${isOpen ? ' is-open' : ''}`} ref={cardRef}>
       <div className='case-study__head'>
-        <h2 className='case-study__heading'>
+        <h3 className='case-study__heading'>
           <button
             type='button'
             className='case-study__toggle'
@@ -166,7 +166,7 @@ function CaseStudy({ title, tag, description, meta, media, isOpen, onToggle, cov
             <span className='case-study__title'>{title}</span>
             <span className='case-study__tag'>{tag}</span>
           </button>
-        </h2>
+        </h3>
         {coverImages.length > 1 ? (
           <div className='case-study__cover case-study__cover--row' style={coverAspect ? { aspectRatio: coverAspect } : undefined}>
             {coverImages.map((image) =>

@@ -182,6 +182,25 @@
   margin-top: 48px;
 }
 
+.home-section__title {
+  padding-inline: 12px;
+  font-family: var(--font-tertiary);
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.home-personal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.home-personal > .case-study.is-open {
+  grid-column: 1 / -1;
+}
+
 @media (max-width: 640px) {
   .home-header,
   .home-intro,
@@ -213,5 +232,10 @@
   .home-work {
     gap: 16px;
     margin-top: 32px;
+  }
+
+  .home-personal {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 }

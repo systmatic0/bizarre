@@ -9,7 +9,7 @@ import '../styles/Home.css'
 const SHOW_SITEMINDER = import.meta.env.DEV
 
 function Home() {
-  const [openTitle, setOpenTitle] = useState<string | null>('The Unforgettable Sound')
+  const [openTitle, setOpenTitle] = useState<string | null>(null)
 
   const openProps = (title: string) => ({
     isOpen: openTitle === title,
@@ -49,7 +49,113 @@ function Home() {
         <RecentTrack />
       </div>
 
-      <section className='home-work' aria-label='Work'>
+      <section className='home-work' aria-labelledby='personal-title'>
+        <h2 id='personal-title' className='home-section__title'>Personal</h2>
+        <div className='home-personal'>
+          <CaseStudy
+            title='The Unforgettable Sound'
+            {...openProps('The Unforgettable Sound')}
+            coverRow={['/unforgettable-sound/visualizer-desktop-1100.webp', '/unforgettable-sound/fmode-1100.webp']}
+            tag='Mac app'
+            description={[
+              <>My own music files and Spotify in one Mac app.</>,
+              <>It's connected to the <span>Last.fm API</span>: the app sends every song I finish there, and shows my top artists and songs from it.</>,
+              <>There's also an iPhone app. It syncs albums from the Mac over the cable, plays them on its own, and works as a remote for the Mac on the same Wi-Fi.</>,
+              <>Designed and built with <span>Claude Code</span>: native Swift, a web UI, and a WebGL visualizer that headbangs to the beat.</>,
+              <>It's all on <a href='https://github.com/systmatic0/the-unforgettable-sound' target='_blank' rel='noopener noreferrer'>GitHub</a>. Have a look, fork it, make it yours.</>,
+            ]}
+            meta={[
+              {
+                label: 'Role',
+                value: 'Design Engineer',
+              },
+              {
+                label: 'Year',
+                value: '2026',
+              },
+              {
+                label: 'Built with',
+                value: 'Swift, SwiftUI, WebGL, Last.fm API, Claude Code',
+              },
+            ]}
+            media={[
+              {
+                layout: 'stack',
+                images: [
+                  {
+                    src: '/unforgettable-sound/playing-960.webp',
+                    srcSet: '/unforgettable-sound/playing-960.webp 960w, /unforgettable-sound/playing-1600.webp 1600w',
+                    alt: 'An album page with its songs, times and play counts, one of them playing',
+                  },
+                  {
+                    src: '/unforgettable-sound/albums-960.webp',
+                    srcSet: '/unforgettable-sound/albums-960.webp 960w, /unforgettable-sound/albums-1600.webp 1600w',
+                    alt: 'The album library, with the playing album marked',
+                  },
+                ],
+              },
+              {
+                layout: 'grid-2',
+                images: [
+                  {
+                    src: '/unforgettable-sound/visualizer-desktop-1100.webp',
+                    isVisualizer: true,
+                    onDesktop: true,
+                    alt: 'Visualizer: the glowing alien headbanging to the beat in its window on the Mac desktop, looking toward the cursor',
+                  },
+                  {
+                    src: '/unforgettable-sound/fmode-1100.webp',
+                    alt: 'A small window with just the playing song: its cover, details, what plays next and the controls',
+                  },
+                ],
+              },
+            ]}
+          />
+
+          <CaseStudy
+            title='Garmin Watch Face'
+            {...openProps('Garmin Watch Face')}
+            tag='Watch face'
+            description={[
+              <>Elsewhere is a watch face for my Garmin Instinct 2X, with small pixel places to choose from. So far there are two: an Estonian bog with a hammock, and a snowy forest with a bonfire.</>,
+              <>The sun and moon follow the real sky. Day and night change when they do outside, and after sunset the moon comes out in its actual phase.</>,
+              <>The screen is 176 × 176 pixels, each either black or white, so all the light and mist is dithering. When I raise my wrist, the snow falls, the fire burns and the hammock swings for about ten seconds, then everything holds still to save the battery.</>,
+              <>The round window holds steps, body battery and the week's intensity minutes, and rearranges itself as the numbers grow. Every number except the time can be swapped for another Garmin metric, like heart rate, distance or altitude.</>,
+              <>The artwork is written in Python: a script draws every pixel, from the pine trees to the digits.</>,
+              <>Designed and built with <span>Claude Code</span>, with Monkey C on the watch. It's all on <a href='https://github.com/systmatic0/garmin-watch-faces' target='_blank' rel='noopener noreferrer'>GitHub</a>.</>,
+            ]}
+            meta={[
+              {
+                label: 'Role',
+                value: 'Design Engineer',
+              },
+              {
+                label: 'Year',
+                value: '2026',
+              },
+              {
+                label: 'Built with',
+                value: 'Monkey C, Garmin Connect IQ, Python, Claude Code',
+              },
+            ]}
+            media={[
+              {
+                layout: 'stack',
+                images: [
+                  {
+                    src: '/elsewhere/day-still.webp',
+                    video: [{ src: '/elsewhere/day.mp4', type: 'video/mp4' }],
+                    alt: 'Two watch faces side by side, a bog and a snowy forest, going through one day: the sun crosses the sky, then the moon, while steps and intensity minutes go up and body battery goes down',
+                  },
+                ],
+              },
+            ]}
+          />
+        </div>
+      </section>
+
+      <section className='home-work' aria-labelledby='work-title'>
+        <h2 id='work-title' className='home-section__title'>Work</h2>
         {SHOW_SITEMINDER && (
         <CaseStudy
           title='Website Builder'
@@ -95,106 +201,6 @@ function Home() {
         />
 
         )}
-
-        <CaseStudy
-          title='The Unforgettable Sound'
-          {...openProps('The Unforgettable Sound')}
-          coverRow={['/unforgettable-sound/visualizer-desktop-1100.webp', '/unforgettable-sound/fmode-1100.webp']}
-          tag='Side project'
-          description={[
-            <>My own music files and Spotify in one Mac app.</>,
-            <>It's connected to the <span>Last.fm API</span>: the app sends every song I finish there, and shows my top artists and songs from it.</>,
-            <>There's also an iPhone app. It syncs albums from the Mac over the cable, plays them on its own, and works as a remote for the Mac on the same Wi-Fi.</>,
-            <>Designed and built with <span>Claude Code</span>: native Swift, a web UI, and a WebGL visualizer that headbangs to the beat.</>,
-            <>It's all on <a href='https://github.com/systmatic0/the-unforgettable-sound' target='_blank' rel='noopener noreferrer'>GitHub</a>. Have a look, fork it, make it yours.</>,
-          ]}
-          meta={[
-            {
-              label: 'Role',
-              value: 'Design Engineer',
-            },
-            {
-              label: 'Year',
-              value: '2026',
-            },
-            {
-              label: 'Built with',
-              value: 'Swift, SwiftUI, WebGL, Last.fm API, Claude Code',
-            },
-          ]}
-          media={[
-            {
-              layout: 'stack',
-              images: [
-                {
-                  src: '/unforgettable-sound/playing-960.webp',
-                  srcSet: '/unforgettable-sound/playing-960.webp 960w, /unforgettable-sound/playing-1600.webp 1600w',
-                  alt: 'An album page with its songs, times and play counts, one of them playing',
-                },
-                {
-                  src: '/unforgettable-sound/albums-960.webp',
-                  srcSet: '/unforgettable-sound/albums-960.webp 960w, /unforgettable-sound/albums-1600.webp 1600w',
-                  alt: 'The album library, with the playing album marked',
-                },
-              ],
-            },
-            {
-              layout: 'grid-2',
-              images: [
-                {
-                  src: '/unforgettable-sound/visualizer-desktop-1100.webp',
-                  isVisualizer: true,
-                  onDesktop: true,
-                  alt: 'Visualizer: the glowing alien headbanging to the beat in its window on the Mac desktop, looking toward the cursor',
-                },
-                {
-                  src: '/unforgettable-sound/fmode-1100.webp',
-                  alt: 'A small window with just the playing song: its cover, details, what plays next and the controls',
-                },
-              ],
-            },
-          ]}
-        />
-
-        <CaseStudy
-          title='Garmin Watch Face'
-          {...openProps('Garmin Watch Face')}
-          tag='Watch face'
-          description={[
-            <>Elsewhere is a watch face for my Garmin Instinct 2X, with small pixel places to choose from. So far there are two: an Estonian bog with a hammock, and a snowy forest with a bonfire.</>,
-            <>The sun and moon follow the real sky. Day and night change when they do outside, and after sunset the moon comes out in its actual phase.</>,
-            <>The screen is 176 × 176 pixels, each either black or white, so all the light and mist is dithering. When I raise my wrist, the snow falls, the fire burns and the hammock swings for about ten seconds, then everything holds still to save the battery.</>,
-            <>The round window holds steps, body battery and the week's intensity minutes, and rearranges itself as the numbers grow. Every number except the time can be swapped for another Garmin metric, like heart rate, distance or altitude.</>,
-            <>The artwork is written in Python: a script draws every pixel, from the pine trees to the digits.</>,
-            <>Designed and built with <span>Claude Code</span>, with Monkey C on the watch. It's all on <a href='https://github.com/systmatic0/garmin-watch-faces' target='_blank' rel='noopener noreferrer'>GitHub</a>.</>,
-          ]}
-          meta={[
-            {
-              label: 'Role',
-              value: 'Design Engineer',
-            },
-            {
-              label: 'Year',
-              value: '2026',
-            },
-            {
-              label: 'Built with',
-              value: 'Monkey C, Garmin Connect IQ, Python, Claude Code',
-            },
-          ]}
-          media={[
-            {
-              layout: 'stack',
-              images: [
-                {
-                  src: '/elsewhere/day-still.webp',
-                  video: [{ src: '/elsewhere/day.mp4', type: 'video/mp4' }],
-                  alt: 'Two watch faces side by side, a bog and a snowy forest, going through one day: the sun crosses the sky, then the moon, while steps and intensity minutes go up and body battery goes down',
-                },
-              ],
-            },
-          ]}
-        />
 
         <CaseStudy
           title='Moon Design System'
