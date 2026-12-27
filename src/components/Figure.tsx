@@ -1,7 +1,8 @@
+import Picture, { type PictureImage } from './Picture'
 import '../styles/Figure.css'
 
 type FigureProps = {
-  images: { src: string; alt: string }[]
+  images: PictureImage[]
   caption?: string
   layout?: 'stack' | 'grid-3' | 'split'
   isEager?: boolean
@@ -13,7 +14,7 @@ function Figure({ images, caption, layout = 'stack', isEager }: FigureProps) {
       <div className={`figure__images figure__images--${layout}`}>
         {images.map((image) => (
           <div key={image.src} className='figure__image'>
-            <img src={image.src} alt={image.alt} loading={isEager ? 'eager' : 'lazy'} />
+            <Picture image={image} loading={isEager ? undefined : 'lazy'} />
           </div>
         ))}
       </div>

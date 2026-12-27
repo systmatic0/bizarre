@@ -5,7 +5,7 @@ import HeaderNav from './HeaderNav'
 import '../styles/Home.css'
 import '../styles/CaseStudyPage.css'
 
-function PageHeader({ hasBack = true }: { hasBack?: boolean }) {
+function PageHeader({ hasBack = true, hasViewTransition }: { hasBack?: boolean; hasViewTransition?: boolean }) {
   return (
     <>
       <header className='home-header'>
@@ -19,7 +19,7 @@ function PageHeader({ hasBack = true }: { hasBack?: boolean }) {
       </header>
 
       {hasBack && (
-        <Link to='/' className='home-links__pill case-study-page__back'>
+        <Link to='/' viewTransition={hasViewTransition} className='home-links__pill case-study-page__back'>
           <ArrowLeft size={16} strokeWidth={1.75} aria-hidden='true' />
           Back
         </Link>

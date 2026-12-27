@@ -1,0 +1,80 @@
+.project-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.project-tile {
+  position: relative;
+}
+
+.project-tile__link::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+}
+
+.project-tile__link:focus-visible {
+  outline: none;
+}
+
+.project-tile:has(.project-tile__link:focus-visible) {
+  outline: 1px solid var(--text);
+  outline-offset: -1px;
+}
+
+@media (hover: none) {
+  .project-tile > .case-study__cover--swipe {
+    z-index: 4;
+  }
+}
+
+.project-tile__summary {
+  padding: 4px 20px 18px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* From three projects on, the shelf is a row you swipe, with the next tile peeking in. */
+.project-shelf:has(> :nth-child(3)) {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 43%;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+
+.project-shelf:has(> :nth-child(3)) > .project-tile {
+  scroll-snap-align: start;
+  animation: none;
+}
+
+@media (max-width: 640px) {
+  .project-shelf {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .project-shelf:has(> :nth-child(3)) {
+    grid-auto-columns: 85%;
+  }
+
+  .project-tile__summary {
+    padding-inline: 14px;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

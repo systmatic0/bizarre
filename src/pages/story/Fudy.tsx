@@ -12,9 +12,9 @@ function Fudy() {
     <CaseStudyPage
       title='Fudy Order & Pay'
       tag='QR ordering'
-      cover={{ src: '/fudy/story-reference-1.webp', alt: 'Fudy Order & Pay on a phone' }}
+      cover={<Figure images={[{ src: '/fudy/story-reference-1.webp', alt: 'Fudy Order & Pay on a phone' }]} isEager />}
       meta={meta}
-      next={{ title: 'Moon Design System', to: '/docs/moon' }}
+      next={{ title: 'Moon Design System', to: '/story/moon' }}
     >
       <section>
         <h2>Snapshot</h2>

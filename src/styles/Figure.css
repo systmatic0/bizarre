@@ -14,10 +14,6 @@
   gap: 8px;
 }
 
-.figure__images--grid-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .figure__images--grid-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -39,7 +35,6 @@
 }
 
 @media (max-width: 640px) {
-  .figure__images--grid-2,
   .figure__images--grid-3,
   .figure__images--split {
     grid-template-columns: 1fr;

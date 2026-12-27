@@ -43,7 +43,13 @@
   margin-top: -20px;
 }
 
-.case-study-page__title + .figure + .case-study__meta {
+.case-study-page__title + .case-study__cover {
+  width: 100%;
+  margin: -20px 0 0;
+}
+
+.case-study-page__title + .figure + .case-study__meta,
+.case-study-page__title + .case-study__cover + .case-study__meta {
   margin-top: -16px;
 }
 

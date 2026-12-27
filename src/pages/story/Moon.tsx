@@ -12,9 +12,9 @@ function Moon() {
     <CaseStudyPage
       title='Moon Design System'
       tag='Design system'
-      cover={{ src: '/moon/showcase.webp', alt: 'Moon design system screenshot' }}
+      cover={<Figure images={[{ src: '/moon/showcase.webp', alt: 'Moon design system screenshot' }]} isEager />}
       meta={meta}
-      next={{ title: 'Fudy Order & Pay', to: '/docs/fudy' }}
+      next={{ title: 'Fudy Order & Pay', to: '/story/fudy' }}
     >
       <section>
         <h2>Snapshot</h2>
