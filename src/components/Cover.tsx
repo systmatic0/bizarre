@@ -12,9 +12,8 @@ type CoverProps = {
   slides: CoverImage[][]
   loading?: 'lazy'
   transitionName?: string
-  /** Names the carousel and lets it be focused. Leave out where a link covers it. */
+  /** Names the carousel and lets it be focused. */
   label?: string
-  onClick?: () => void
 }
 
 /** How long the mouse has to rest in another image's zone before it switches. */
@@ -27,7 +26,7 @@ const EASE = 0.16
 /** The points show while they are at least this far from the top and bottom of the screen. */
 const NEAR_MARGIN = '-200px 0px'
 
-function Cover({ slides, loading, transitionName, label, onClick }: CoverProps) {
+function Cover({ slides, loading, transitionName, label }: CoverProps) {
   const coverRef = useRef<HTMLDivElement | null>(null)
   const pointsRef = useRef<HTMLDivElement | null>(null)
   const scrollerRef = useRef<HTMLDivElement | null>(null)
@@ -37,8 +36,7 @@ function Cover({ slides, loading, transitionName, label, onClick }: CoverProps) 
 
   useEffect(() => {
     const scroller = scrollerRef.current
-    // A tile's link lies over its cover, so the mouse is followed on their shared parent.
-    const area = coverRef.current?.parentElement
+    const area = coverRef.current
     if (!scroller || !area || count < 2) return
 
     const isInstant = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -138,7 +136,7 @@ function Cover({ slides, loading, transitionName, label, onClick }: CoverProps) 
 
   return (
     <div className={`case-study__cover${count > 1 ? ' case-study__cover--swipe' : ''}`} style={style} ref={coverRef}>
-      <div className='case-study__cover-scroller' ref={scrollerRef} onClick={onClick} {...carouselProps}>
+      <div className='case-study__cover-scroller' ref={scrollerRef} {...carouselProps}>
         {slides.map((slide) => (
           <div key={slide[0].src} className='case-study__cover-slide'>
             {slide.map((image) => (

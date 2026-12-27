@@ -10,11 +10,11 @@ const meta = [
 function Fudy() {
   return (
     <CaseStudyPage
+      slug='fudy'
       title='Fudy Order & Pay'
-      tag='QR ordering'
+      tag='QR Ordering'
       cover={<Figure images={[{ src: '/fudy/story-reference-1.webp', alt: 'Fudy Order & Pay on a phone' }]} isEager />}
       meta={meta}
-      next={{ title: 'Moon Design System', to: '/story/moon' }}
     >
       <section>
         <h2>Snapshot</h2>

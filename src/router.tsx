@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import App from './App'
 import Home from './pages/Home'
+import ContextualVariables from './pages/story/ContextualVariables'
 import Elsewhere from './pages/story/Elsewhere'
 import UnforgettableSound from './pages/story/UnforgettableSound'
 
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
       { path: '/shots', element: <Navigate to='/photos' replace /> },
       { path: '/story/unforgettable-sound', element: <UnforgettableSound /> },
       { path: '/story/elsewhere', element: <Elsewhere /> },
+      { path: '/story/contextual-variable-system', element: <ContextualVariables /> },
       { path: '/story/moon', element: <Moon /> },
       { path: '/story/fudy', element: <Fudy /> },
       // The case studies used to live under /docs.

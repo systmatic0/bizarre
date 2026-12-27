@@ -1,15 +1,9 @@
-import { LOGO_PATH, LOGO_VIEWBOX } from './logoPath'
-
 type LogoProps = {
   className?: string
 }
 
 function Logo({ className }: LogoProps) {
-  return (
-    <svg xmlns='http://www.w3.org/2000/svg' viewBox={LOGO_VIEWBOX} className={className}>
-      <path fill='var(--logo)' d={LOGO_PATH} />
-    </svg>
-  )
+  return <img src='/alien.svg' alt='' width={599} height={834} className={className} />
 }
 
 export default Logo

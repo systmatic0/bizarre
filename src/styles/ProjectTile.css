@@ -1,7 +1,7 @@
 .project-shelf {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .project-tile {
@@ -24,45 +24,18 @@
   outline-offset: -1px;
 }
 
-@media (hover: none) {
-  .project-tile > .case-study__cover--swipe {
-    z-index: 4;
+/* Three across is too narrow for the title and tag on one line. */
+@media (min-width: 641px) {
+  .project-tile .case-study__heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
-}
-
-.project-tile__summary {
-  padding: 4px 20px 18px;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-/* From three projects on, the shelf is a row you swipe, with the next tile peeking in. */
-.project-shelf:has(> :nth-child(3)) {
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: 43%;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  overscroll-behavior-x: contain;
-}
-
-.project-shelf:has(> :nth-child(3)) > .project-tile {
-  scroll-snap-align: start;
-  animation: none;
 }
 
 @media (max-width: 640px) {
   .project-shelf {
     grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .project-shelf:has(> :nth-child(3)) {
-    grid-auto-columns: 85%;
-  }
-
-  .project-tile__summary {
-    padding-inline: 14px;
   }
 }
 

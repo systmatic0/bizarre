@@ -101,8 +101,7 @@
 }
 
 @media (hover: hover) {
-  .case-study__cover:hover > .case-study__cover-points,
-  .project-tile:hover .case-study__cover-points {
+  .case-study__cover:hover > .case-study__cover-points {
     opacity: 1;
   }
 }

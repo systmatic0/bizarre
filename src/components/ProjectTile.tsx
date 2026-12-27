@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import Cover, { type CoverImage } from './Cover'
 import type { PictureImage } from './Picture'
 import '../styles/ProjectTile.css'
@@ -7,14 +7,12 @@ export type Project = {
   slug: string
   title: string
   tag: string
-  summary: string
   cover: CoverImage[]
+  /** More images for the story page. */
   screens?: PictureImage[]
 }
 
 function ProjectTile({ project }: { project: Project }) {
-  const navigate = useNavigate()
-  const screens = project.screens ?? []
   const to = `/story/${project.slug}`
 
   return (
@@ -25,13 +23,7 @@ function ProjectTile({ project }: { project: Project }) {
           <span className='case-study__tag'>{project.tag}</span>
         </Link>
       </h2>
-      {/* On touch the cover lies above the link so it can be swiped, and takes the tap itself. */}
-      <Cover
-        slides={[project.cover, ...screens.map((screen) => [screen])]}
-        transitionName={`cover-${project.slug}`}
-        onClick={() => navigate(to, { viewTransition: true })}
-      />
-      <p className='project-tile__summary'>{project.summary}</p>
+      <Cover slides={[project.cover]} transitionName={`cover-${project.slug}`} />
     </article>
   )
 }

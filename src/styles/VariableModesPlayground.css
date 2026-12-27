@@ -1,0 +1,194 @@
+.variable-modes {
+  overflow: hidden;
+  font-family: var(--font-tertiary);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.variable-modes__pickers {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.variable-modes__picker {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.variable-modes__picker > span {
+  padding: 0;
+  background: none;
+}
+
+.variable-modes__picker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.variable-modes__picker button {
+  height: auto;
+  padding: 4px 10px;
+  font: inherit;
+  text-transform: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: var(--surface-strong);
+  border: 0;
+  border-radius: 999px;
+  transition: background 0.15s ease;
+}
+
+.variable-modes__picker button:hover {
+  color: var(--text-hover);
+  background: var(--border);
+  border: 0;
+  box-shadow: none;
+}
+
+.variable-modes__picker button[aria-pressed='true'],
+.variable-modes__picker button[aria-pressed='true']:hover {
+  color: var(--surface-solid);
+  background: var(--text);
+}
+
+.variable-modes__picker button:focus {
+  outline: none;
+}
+
+.variable-modes__picker button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.variable-modes__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 24px 16px;
+  background: var(--vm-surface);
+}
+
+.variable-modes__alert {
+  display: flex;
+  width: 100%;
+  max-width: 360px;
+  gap: var(--vm-gap);
+  padding: var(--vm-padding);
+  align-items: center;
+  font-family: var(--font-primary);
+  font-size: var(--vm-font-size);
+  font-weight: 500;
+  line-height: var(--vm-line-height);
+  color: var(--vm-text);
+  background: var(--vm-background);
+  border-radius: var(--vm-radius);
+  /* Figma strokes sit inside and add no size. */
+  box-shadow: inset 0 0 0 var(--vm-stroke) var(--vm-border);
+}
+
+.variable-modes__alert i {
+  flex: none;
+  width: var(--vm-icon-size);
+  height: var(--vm-icon-size);
+  background: var(--vm-icon);
+  mask: no-repeat center / 100% 100%;
+}
+
+.variable-modes__trace {
+  margin: 0;
+  padding: 12px 16px;
+}
+
+.variable-modes__trace > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.variable-modes__trace dt,
+.variable-modes__trace dd:last-child {
+  color: var(--text);
+}
+
+.variable-modes__trace dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.variable-modes__path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* An arrow stays with the token it points to when the row wraps. */
+.variable-modes__path span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  color: inherit;
+  background: none;
+}
+
+.variable-modes__path svg {
+  flex: none;
+  width: 10px;
+  height: 8px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.25;
+}
+
+.variable-modes__path code {
+  padding: 2px 6px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.variable-modes__trace dd i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.variable-modes__code {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  font: inherit;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+}
+
+.variable-modes__code code {
+  font: inherit;
+}
+
+@media (max-width: 640px) {
+  .variable-modes__picker {
+    grid-template-columns: 1fr;
+  }
+
+  .variable-modes__trace > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .variable-modes__trace dd:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

@@ -1,5 +1,5 @@
 import ProjectPage from '../../components/ProjectPage'
-import { elsewhere, unforgettableSound } from './projects'
+import { elsewhere } from './projects'
 
 const meta = [
   { label: 'Role', value: 'Design Engineer' },
@@ -9,7 +9,7 @@ const meta = [
 
 function Elsewhere() {
   return (
-    <ProjectPage project={elsewhere} meta={meta} next={unforgettableSound}>
+    <ProjectPage project={elsewhere} meta={meta}>
       <section>
         <p>
           Elsewhere is a watch face for my Garmin Instinct 2X, with small pixel places to choose from. So far there are two: an Estonian bog with a hammock, and a snowy forest with a bonfire.

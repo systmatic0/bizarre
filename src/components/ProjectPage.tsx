@@ -7,18 +7,17 @@ import type { Project } from './ProjectTile'
 type ProjectPageProps = {
   project: Project
   meta: CaseStudyMetaItem[]
-  next: Project
   children: ReactNode
 }
 
-function ProjectPage({ project, meta, next, children }: ProjectPageProps) {
+function ProjectPage({ project, meta, children }: ProjectPageProps) {
   return (
     <CaseStudyPage
+      slug={project.slug}
       title={project.title}
       tag={project.tag}
       cover={<Cover slides={[project.cover]} transitionName={`cover-${project.slug}`} />}
       meta={meta}
-      next={{ title: next.title, to: `/story/${next.slug}` }}
       hasViewTransition
     >
       {children}

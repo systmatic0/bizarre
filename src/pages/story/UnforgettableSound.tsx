@@ -1,6 +1,6 @@
 import Figure from '../../components/Figure'
 import ProjectPage from '../../components/ProjectPage'
-import { elsewhere, unforgettableSound } from './projects'
+import { unforgettableSound } from './projects'
 
 const meta = [
   { label: 'Role', value: 'Design Engineer' },
@@ -10,7 +10,7 @@ const meta = [
 
 function UnforgettableSound() {
   return (
-    <ProjectPage project={unforgettableSound} meta={meta} next={elsewhere}>
+    <ProjectPage project={unforgettableSound} meta={meta}>
       <section>
         <p>My own music files and Spotify in one Mac app.</p>
         <p>

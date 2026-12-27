@@ -98,7 +98,7 @@ function Home() {
         <CaseStudy
           title='Moon Design System'
           coverRow={['/moon/buttonproperties.webp', '/moon/tagproperties.webp', '/moon/avatarproperties.webp']}
-          tag='Design system'
+          tag='Design System'
           description={[
             <>Moon Design System is an open-source, multi-framework design system used across Figma, CSS, React, and LiveView.</>,
             <>I led the Figma-facing design system and built a central component and template library used by multiple products. My work included:</>,
@@ -167,7 +167,7 @@ function Home() {
 
         <CaseStudy
           title='Fudy Order & Pay'
-          tag='Hospitality tech'
+          tag='Hospitality Tech'
           description={[
             <>I led the product design of a QR-ordering product for restaurants, bars and other venues.</>,
             <>Fudy was transitioning from a food delivery service, where customer and restaurant staff interactions were entirely online. With <span>Order & Pay</span>, we focused on creating an immediate, personal in-person dining experience.</>,
@@ -318,7 +318,7 @@ function Home() {
 
         <CaseStudy
           title='Motiveer'
-          tag='HR tech'
+          tag='HR Tech'
           cover='/motiveer/creative-7.webp'
           description={[
             <>Motiveer is an AI-powered employee development platform. I designed a landing page and created visual content with Midjourney.</>,

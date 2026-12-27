@@ -82,6 +82,10 @@
   padding-inline: var(--indent);
 }
 
+.case-study-page .case-study__meta + section {
+  margin-top: -16px;
+}
+
 .case-study-page h2 {
   font-family: var(--font-secondary);
   font-size: 1.125rem;
@@ -120,5 +124,9 @@
 
   .case-study-page .case-study__meta {
     padding-bottom: 32px;
+  }
+
+  .case-study-page .case-study__meta + section {
+    margin-top: -8px;
   }
 }

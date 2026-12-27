@@ -3,8 +3,7 @@ import type { Project } from '../../components/ProjectTile'
 export const unforgettableSound: Project = {
   slug: 'unforgettable-sound',
   title: 'The Unforgettable Sound',
-  tag: 'macOS & iOS',
-  summary: 'My own music files and Spotify in one Mac app.',
+  tag: 'MacOS & iOS',
   cover: [
     {
       src: '/unforgettable-sound/visualizer-desktop-1100.webp',
@@ -34,7 +33,6 @@ export const elsewhere: Project = {
   slug: 'elsewhere',
   title: 'Elsewhere',
   tag: 'Garmin Watch Face',
-  summary: 'Small pixel places for my Garmin Instinct 2X.',
   cover: [
     {
       src: '/elsewhere/day-still.webp',
@@ -44,4 +42,16 @@ export const elsewhere: Project = {
   ],
 }
 
-export const projects = [unforgettableSound, elsewhere]
+export const contextualVariables: Project = {
+  slug: 'contextual-variable-system',
+  title: 'Contextual Variables',
+  tag: 'Design Tokens',
+  cover: [
+    {
+      src: '/contextual-variable-system/context-wide.webp',
+      alt: 'Context collection: surface variables pointing to indigo in Accent, red in Danger and orange in Caution',
+    },
+  ],
+}
+
+export const projects = [unforgettableSound, elsewhere, contextualVariables]
