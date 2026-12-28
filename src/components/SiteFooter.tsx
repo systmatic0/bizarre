@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { contactLinks, externalLink } from './contactLinks'
 
 function SiteFooter() {
@@ -15,7 +15,7 @@ function SiteFooter() {
           ))}
         </nav>
       )}
-      <p className='site-footer__note'>Tallinn 2026</p>
+      <p className='site-footer__note'>Tallinn 2026 · <Link to='/privacy'>Privacy</Link></p>
     </footer>
   )
 }

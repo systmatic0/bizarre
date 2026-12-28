@@ -7,6 +7,7 @@ import Elsewhere from './pages/story/Elsewhere'
 import UnforgettableSound from './pages/story/UnforgettableSound'
 
 const Shots = lazy(() => import('./pages/Shots'))
+const Privacy = lazy(() => import('./pages/Privacy'))
 const Moon = lazy(() => import('./pages/story/Moon'))
 const Fudy = lazy(() => import('./pages/story/Fudy'))
 
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <Home /> },
       { path: '/photos', element: <Shots /> },
+      { path: '/privacy', element: <Privacy /> },
       { path: '/shots', element: <Navigate to='/photos' replace /> },
       { path: '/story/unforgettable-sound', element: <UnforgettableSound /> },
       { path: '/story/elsewhere', element: <Elsewhere /> },

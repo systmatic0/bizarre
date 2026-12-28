@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { track } from '../../analytics'
 import { modeOptions, resolve, type Collection, type Modes } from './resolve'
 import '../../styles/VariableModesPlayground.css'
 
@@ -63,7 +64,10 @@ function VariableModesPlayground() {
                   key={mode}
                   type='button'
                   aria-pressed={modes[collection] === mode}
-                  onClick={() => setModes({ ...modes, [collection]: mode })}
+                  onClick={() => {
+                    setModes({ ...modes, [collection]: mode })
+                    track('Playground', { [collection]: mode })
+                  }}
                 >
                   {mode}
                 </button>
