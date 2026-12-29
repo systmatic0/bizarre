@@ -27,22 +27,24 @@ function PageLayout({ children }: PageLayoutProps) {
   }, [location.pathname])
 
   useEffect(() => {
-    const baseTitle = 'Karl Simmer'
+    // Same as in index.html.
+    const homeTitle = 'Karl Simmer – Design Engineer'
     const contentElement = contentRef.current
 
     if (!contentElement) {
-      document.title = baseTitle
+      document.title = homeTitle
       return
     }
 
     const updateTitle = () => {
       if (location.pathname === '/') {
-        document.title = baseTitle
+        document.title = homeTitle
         return
       }
 
-      const pageHeading = contentElement.querySelector('h1')?.textContent?.trim()
-      document.title = pageHeading ? `${baseTitle} - ${pageHeading}` : baseTitle
+      const pageHeading = contentElement.querySelector('h1')
+      const pageTitle = pageHeading?.dataset.title ?? pageHeading?.textContent?.trim()
+      document.title = pageTitle ? `${pageTitle} – Karl Simmer` : homeTitle
     }
 
     const frame = window.requestAnimationFrame(updateTitle)
