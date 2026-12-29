@@ -2,7 +2,7 @@ import ProjectPage from '../../components/ProjectPage'
 import { elsewhere } from './projects'
 
 const meta = [
-  { label: 'Role', value: 'Design Engineer' },
+  { label: 'Available in', value: 'Connect IQ Store', href: 'https://apps.garmin.com/en-US/apps/5878be49-c7c0-4e87-9803-a8bc9e9d113e' },
   { label: 'Year', value: '2026' },
   { label: 'Built with', value: 'Monkey C, Garmin Connect IQ, Python, Claude Code' },
 ]
@@ -12,7 +12,7 @@ function Elsewhere() {
     <ProjectPage project={elsewhere} meta={meta}>
       <section>
         <p>
-          Elsewhere is a watch face for my Garmin Instinct 2X, with small pixel places to choose from. So far there are two: an Estonian bog with a hammock, and a snowy forest with a bonfire.
+          Elsewhere is a watch face for my Garmin Instinct 2X, with small pixel places to choose from. So far there are two: an Estonian bog with a hammock, and a snowy forest with a bonfire. It also runs on the Instinct 2, Instinct 3 Solar, Instinct E 45 mm and Descent G1, which share the same screen.
         </p>
         <p>
           The sun and moon follow the real sky. Day and night change when they do outside, and after sunset the moon comes out in its actual phase.
