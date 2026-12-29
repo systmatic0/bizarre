@@ -30,7 +30,7 @@ function Privacy() {
         <section>
           <h2>Who handles it</h2>
           <p>
-            The statistics are kept by <a href='https://umami.is/privacy' target='_blank' rel='noopener noreferrer'>Umami</a>, in the EU, for six months. Umami and the site's host may also keep IP addresses in their security logs. The song on the front page comes from Last.fm, so your browser contacts them too.
+            The statistics are kept by <a href='https://umami.is/privacy' target='_blank' rel='noopener noreferrer'>Umami</a>, in the EU, for six months. Umami and the site's host may also keep IP addresses in their security logs. The songs on the front page and the music page come from Last.fm, so your browser contacts them too.
           </p>
           <p>
             The legal basis is legitimate interest: knowing how the site is used.
