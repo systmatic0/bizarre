@@ -5,6 +5,15 @@ const POLL_INTERVAL_MS = 90_000
 
 export const LASTFM_USERNAME = import.meta.env.VITE_LASTFM_USERNAME as string | undefined
 
+export async function requestLastfm(params: Record<string, string>, signal: AbortSignal): Promise<unknown> {
+  if (!API_KEY || !LASTFM_USERNAME) throw new Error('Last.fm is not set up')
+
+  const query = new URLSearchParams({ ...params, user: LASTFM_USERNAME, api_key: API_KEY, format: 'json' })
+  const response = await fetch(`https://ws.audioscrobbler.com/2.0/?${query}`, { signal })
+  if (!response.ok) throw new Error(`Last.fm answered ${response.status}`)
+  return response.json()
+}
+
 type Options<Result> = {
   method: string
   params?: Record<string, string>
@@ -17,19 +26,16 @@ type Options<Result> = {
 export function useLastfm<Result>({ method, params, isPolling = false, select }: Options<Result>) {
   const [data, setData] = useState<Result | null>(null)
   const [hasFailed, setHasFailed] = useState(!API_KEY || !LASTFM_USERNAME)
-  const query = new URLSearchParams({ ...params, method, format: 'json' }).toString()
+  const query = new URLSearchParams({ ...params, method }).toString()
 
   useEffect(() => {
     if (!API_KEY || !LASTFM_USERNAME) return
 
     const controller = new AbortController()
-    const url = `https://ws.audioscrobbler.com/2.0/?${query}&${new URLSearchParams({ user: LASTFM_USERNAME, api_key: API_KEY })}`
 
     const load = async () => {
       try {
-        const response = await fetch(url, { signal: controller.signal })
-        if (!response.ok) throw new Error(`Last.fm answered ${response.status}`)
-        setData(select(await response.json()))
+        setData(select(await requestLastfm(Object.fromEntries(new URLSearchParams(query)), controller.signal)))
         setHasFailed(false)
       } catch {
         if (!controller.signal.aborted) setHasFailed(true)

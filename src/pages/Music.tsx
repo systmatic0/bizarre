@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import { LASTFM_USERNAME, toList, useLastfm } from '../components/useLastfm'
+import { useWholeAlbums } from '../components/useWholeAlbums'
 import '../styles/Music.css'
 
 type Image = { size: string; '#text': string }
@@ -18,7 +19,6 @@ type TopItem = {
   name: string
   playcount: string
   artist?: { name: string }
-  image: Image[]
 }
 
 const COUNT = 5
@@ -62,24 +62,20 @@ const getRecent = (response: unknown): Item[] =>
       }
     })
 
+const getPlays = (count: number) => `${count} ${count === 1 ? 'play' : 'plays'}`
+
+// Last.fm only has a placeholder star as the image of artists and top tracks.
 const toItem = (item: TopItem): Item => ({
   name: item.name,
   detail: item.artist?.name,
-  image: getImage(item.image, 'extralarge'),
-  note: `${item.playcount} ${item.playcount === '1' ? 'play' : 'plays'}`,
+  note: getPlays(Number(item.playcount)),
 })
 
-const getAlbums = (response: unknown) =>
-  toList((response as { topalbums: { album?: TopItem | TopItem[] } }).topalbums.album).map(toItem)
-
-// Last.fm only has a placeholder star as the image of artists and top tracks.
 const getArtists = (response: unknown) =>
-  toList((response as { topartists: { artist?: TopItem | TopItem[] } }).topartists.artist)
-    .map((artist) => ({ ...toItem(artist), image: undefined }))
+  toList((response as { topartists: { artist?: TopItem | TopItem[] } }).topartists.artist).map(toItem)
 
 const getTracks = (response: unknown) =>
-  toList((response as { toptracks: { track?: TopItem | TopItem[] } }).toptracks.track)
-    .map((track) => ({ ...toItem(track), image: undefined }))
+  toList((response as { toptracks: { track?: TopItem | TopItem[] } }).toptracks.track).map(toItem)
 
 type ListProps = {
   title: string
@@ -131,7 +127,7 @@ function MusicList({ title, period, layout, items, hasFailed }: ListProps) {
 function Music() {
   const { data: since } = useLastfm({ method: 'user.getinfo', select: getSince })
   const recent = useLastfm({ method: 'user.getrecenttracks', params: recentParams, isPolling: true, select: getRecent })
-  const albums = useLastfm({ method: 'user.gettopalbums', params: topParams, select: getAlbums })
+  const albums = useWholeAlbums(COUNT)
   const artists = useLastfm({ method: 'user.gettopartists', params: topParams, select: getArtists })
   const tracks = useLastfm({ method: 'user.gettoptracks', params: topParams, select: getTracks })
 
@@ -141,7 +137,7 @@ function Music() {
 
       <div className='music-intro'>
         <div>
-          <h1>{LASTFM_USERNAME ?? 'Music'}</h1>
+          <h1 data-title='Music'>{LASTFM_USERNAME ?? 'Music'}</h1>
           <p>{since ? `Scrobbling since ${since}` : '\u00a0'}</p>
         </div>
         {LASTFM_USERNAME && (
@@ -154,7 +150,7 @@ function Music() {
 
       <div className='music-page__card'>
         <MusicList title='Recent tracks' layout='rows' items={recent.data} hasFailed={recent.hasFailed} />
-        <MusicList title='Top albums' period='30 days' layout='covers' items={albums.data} hasFailed={albums.hasFailed} />
+        <MusicList title='Top albums' period='30 days' layout='covers' items={albums.data?.map(({ name, artist, image, plays }) => ({ name, detail: artist, image, note: getPlays(plays) })) ?? null} hasFailed={albums.hasFailed} />
         <div className='music-page__columns'>
           <MusicList title='Top artists' period='30 days' layout='ranks' items={artists.data} hasFailed={artists.hasFailed} />
           <MusicList title='Top tracks' period='30 days' layout='ranks' items={tracks.data} hasFailed={tracks.hasFailed} />
