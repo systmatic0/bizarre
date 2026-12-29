@@ -231,48 +231,6 @@ function Home() {
         />
 
         <CaseStudy
-          title='Tempus'
-          tag='Web3'
-          description={[
-            <>Tempus operates in the Web3 space. I contributed as a contractor to three DeFi projects: Nostra, WenWin, and Raft.</>,
-            <><span>Nostra</span> is a decentralized exchange for lending, borrowing and trading crypto. <span>WenWin</span> is a blockchain lottery on Ethereum network and <span>Raft</span> is a platform to deposit collateral and earn yield.</>,
-            <>Web3 design was challenging since most UX patterns did not exist yet. I focused on incorporating gamification elements like token rewards while ensuring the interfaces remained intuitive for everyday users.</>,
-          ]}
-          meta={[
-            {
-              label: 'Role',
-              value: 'Product Designer',
-            },
-            {
-              label: 'Year',
-              value: '2022-2023',
-            },
-            {
-              label: 'Focus',
-              value: 'DeFi product design',
-            },
-          ]}
-          media={[
-            {
-              images: [
-                {
-                  src: '/tempus/nostra-wide.webp',
-                  alt: 'Nostra',
-                },
-                {
-                  src: '/tempus/wenwin-wide.webp',
-                  alt: 'WenWin',
-                },
-                {
-                  src: '/tempus/raft-wide.webp',
-                  alt: 'Raft',
-                },
-              ],
-            },
-          ]}
-        />
-
-        <CaseStudy
           title='Freya Foodbar'
           tag='WordPress'
           cover='/freya/menu.webp'
@@ -310,6 +268,94 @@ function Home() {
                 {
                   src: '/freya/menu.webp',
                   alt: 'Front-end menu display',
+                },
+              ],
+            },
+          ]}
+        />
+
+        <CaseStudy
+          title='Tempus'
+          tag='Web3'
+          description={[
+            <>Tempus operates in the Web3 space. I contributed as a contractor to three DeFi projects: Nostra, WenWin, and Raft.</>,
+            <><span>Nostra</span> is a decentralized exchange for lending, borrowing and trading crypto. <span>WenWin</span> is a blockchain lottery on Ethereum network and <span>Raft</span> is a platform to deposit collateral and earn yield.</>,
+            <>Web3 design was challenging since most UX patterns did not exist yet. I focused on incorporating gamification elements like token rewards while ensuring the interfaces remained intuitive for everyday users.</>,
+          ]}
+          meta={[
+            {
+              label: 'Role',
+              value: 'Product Designer',
+            },
+            {
+              label: 'Year',
+              value: '2022-2023',
+            },
+            {
+              label: 'Focus',
+              value: 'DeFi product design',
+            },
+          ]}
+          media={[
+            {
+              images: [
+                {
+                  src: '/tempus/nostra-laptop.webp',
+                  alt: 'Nostra',
+                },
+                {
+                  src: '/tempus/wenwin-wide.webp',
+                  alt: 'WenWin',
+                },
+                {
+                  src: '/tempus/raft-wide.webp',
+                  alt: 'Raft',
+                },
+              ],
+            },
+          ]}
+        />
+
+        <CaseStudy
+          title='Guidem'
+          tag='Learning App'
+          description={[
+            <>Guidem is an app for learning and teaching new skills through videos and small tasks. I designed all of it, along with its design system of text styles, components and icons. The app was never launched.</>,
+            <>Learners pick a topic, follow a journey of videos day by day, and keep track of it in a calendar.</>,
+            <>Teachers record, trim and arrange videos right in the app and build their own journeys. A strict journey sets the days for the viewer, others can be watched at any pace.</>,
+          ]}
+          meta={[
+            {
+              label: 'Role',
+              value: 'Product Designer',
+            },
+            {
+              label: 'Year',
+              value: '2022-2023',
+            },
+            {
+              label: 'Focus',
+              value: 'Mobile app, video tools, design system',
+            },
+          ]}
+          media={[
+            {
+              images: [
+                {
+                  src: '/guidem/learn.webp',
+                  alt: 'Three screens for learners: a cooking video, the overview of a journey and the calendar',
+                },
+                {
+                  src: '/guidem/teach.webp',
+                  alt: 'Three screens for teachers: recording a selfie video, editing the video and creating a journey',
+                },
+                {
+                  src: '/guidem/search.webp',
+                  alt: 'Three search screens: suggested journeys, recent searches and the journeys found',
+                },
+                {
+                  src: '/guidem/organize.webp',
+                  alt: 'A profile with videos and journeys, picking a photo from the library and adding a video to a folder',
                 },
               ],
             },
@@ -383,13 +429,99 @@ function Home() {
         />
 
         <CaseStudy
-          title='Fiizy'
+          title='Unified Wallet'
+          tag='Personal Concept'
+          description={[
+            <>People keep their money in many places: a bank, Revolut, Kraken for crypto, Lightyear for stocks, OpenSea for NFTs. Each has its own app. I designed one that brings them together through open banking.</>,
+            <>The main idea is <span>custom dashboards</span>. You put together your own view from lists, graphs and goals, like all cash accounts on one and this month's payouts on another. Grafana was a big inspiration.</>,
+            <>It's a personal project, and I did it all myself, from the idea to the Figma prototype.</>,
+          ]}
+          meta={[
+            {
+              label: 'Role',
+              value: 'Product Designer',
+            },
+            {
+              label: 'Year',
+              value: '2022',
+            },
+            {
+              label: 'Focus',
+              value: 'Mobile app, data visualization, prototyping',
+            },
+          ]}
+          media={[
+            {
+              images: [
+                {
+                  src: '/wallet/home.webp',
+                  video: [{ src: '/wallet/home.mp4', type: 'video/mp4' }],
+                  alt: 'Three phones in use: a finger moves along the graph of total assets, a tap on Kraken opens its list of crypto, and the dashboards switch between investing, cash and payouts',
+                },
+                {
+                  src: '/wallet/dashboards.webp',
+                  alt: 'Three custom dashboards: investing, cash and payouts',
+                },
+                {
+                  src: '/wallet/new.webp',
+                  alt: 'Adding a new wallet, making a new dashboard from presets, and the app settings',
+                },
+              ],
+            },
+          ]}
+        />
+
+        <CaseStudy
+          title='Fiizy Pay'
+          tag='Fintech'
+          description={[
+            <>After years of loan marketplaces, Fiizy moved into <span>Buy Now, Pay Later</span>. I designed the checkout and, with another designer, a new landing page for it.</>,
+            <>Fiizy Pay had to fit into any store's checkout and still stand out from the rest of the page. Time was short, so I studied Klarna and Afterpay and built on patterns people already knew.</>,
+            <>The landing page started with pencil and paper on a kitchen table. We wanted it light and colorful, unlike most pages in finance.</>,
+          ]}
+          meta={[
+            {
+              label: 'Role',
+              value: 'Designer',
+            },
+            {
+              label: 'Year',
+              value: '2022',
+            },
+            {
+              label: 'Website',
+              value: 'fiizy.com',
+              href: 'https://fiizy.com',
+            },
+          ]}
+          media={[
+            {
+              images: [
+                {
+                  src: '/fiizy/pay-checkout.webp',
+                  alt: 'Paying in a bike store with Fiizy Pay: the monthly price on the product page, the payment choice at checkout and the confirmed order',
+                },
+                {
+                  src: '/fiizy/bnpl.webp',
+                  backdrop: '#f0f0f0',
+                  alt: 'Checkout flow in four steps: split the cost, choose how to pay, search for offers, success',
+                },
+                {
+                  src: '/fiizy/fiizy-pay.webp',
+                  alt: 'Fiizy Pay landing page',
+                },
+              ],
+            },
+          ]}
+        />
+
+        <CaseStudy
+          title='Finzmo'
           coverRow={['/fiizy/finzmo-1.webp', '/fiizy/finzmo-2.webp', '/fiizy/finzmo-3.webp']}
           tag='Fintech'
           description={[
-            <>Fiizy worked on fintech products, primarily as a marketplace for financial products and services.</>,
-            <>I was mainly doing UI design for lending applications in different markets, alongside coding and designing HTML emails.</>,
-            <>Later, I contributed to Fiizy's shift into <span>Buy Now, Pay Later</span> by designing a checkout concept and a rebranded website for the product.</>,
+            <>Finzmo was one of Fiizy's loan marketplaces. People could compare offers from several lenders, instead of being sent straight to one.</>,
+            <>At Fiizy I was mainly doing UI design for lending applications in different markets, alongside coding and designing HTML emails.</>,
           ]}
           meta={[
             {
@@ -402,25 +534,11 @@ function Home() {
             },
             {
               label: 'Website',
-              value: 'fiizy.com',
-              href: 'https://fiizy.com',
+              value: 'finzmo.com',
+              href: 'https://finzmo.com/',
             },
           ]}
           media={[
-            {
-              layout: 'stack',
-              images: [
-                {
-                  src: '/fiizy/bnpl.webp',
-                  backdrop: '#f0f0f0',
-                  alt: 'Buy now pay later',
-                },
-                {
-                  src: '/fiizy/fiizy-pay.webp',
-                  alt: 'Fiizy Pay',
-                },
-              ],
-            },
             {
               layout: 'grid-3',
               images: [
