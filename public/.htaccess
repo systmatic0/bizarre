@@ -2,6 +2,11 @@
   RewriteEngine On
   RewriteBase /
 
+  # The Cold Front game runs as its own Node app on this server (PM2, ~/coldfront).
+  RewriteCond %{HTTP:Upgrade} =websocket [NC]
+  RewriteRule ^cold-front/ws$ ws://127.1.233.221:3067%{REQUEST_URI} [P,L]
+  RewriteRule ^cold-front(/.*)?$ http://127.1.233.221:3067%{REQUEST_URI} [P,L]
+
   # Let Apache serve existing files and directories normally.
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
