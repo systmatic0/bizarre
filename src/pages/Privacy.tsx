@@ -4,7 +4,7 @@ import '../styles/CaseStudyPage.css'
 function Privacy() {
   return (
     <article className='home-page case-study-page'>
-      <PageHeader />
+      <PageHeader returnsToPrevious />
 
       <div className='case-study-page__card'>
         <div className='case-study-page__title'>
